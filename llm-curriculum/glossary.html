@@ -23,7 +23,7 @@
 <main id="content">
   <p class="kicker">Reference</p>
   <h1>Glossary</h1>
-  <p>These are the words defined in lessons 0 through 5. Each entry says where it was first defined. Later lessons will add more words when they are written.</p>
+  <p>These are the words defined in lessons 0 through 6. Each entry says where it was first defined. Later lessons will add more words when they are written.</p>
 
   <h2 id="activation-function">Activation function</h2>
   <p>A rule that turns a neuron's weighted sum into its output. ReLU, sigmoid, and the identity function are activation functions. <a href="02-neuron.html#activation">Lesson 2</a></p>
@@ -37,11 +37,17 @@
   <h2 id="backpropagation">Backpropagation</h2>
   <p>The method that finds a slope for every weight, starting at the loss and walking backward through the network. <a href="04-xor.html#backprop">Lesson 4</a></p>
 
+  <h2 id="batch">Batch</h2>
+  <p>Several inputs placed side by side. In this course each column of the batch matrix is one example. <a href="06-matrices.html#batch">Lesson 6</a></p>
+
   <h2 id="bias">Bias</h2>
   <p>A number added after the weighted products, before the activation. It shifts the result up or down. <a href="02-neuron.html#bias">Lesson 2</a></p>
 
   <h2 id="chain-rule">Chain rule</h2>
   <p>When a result is a chain of steps, the total slope is the product of the slopes of the steps. <a href="04-xor.html#chain-rule">Lesson 4</a></p>
+
+  <h2 id="column">Column</h2>
+  <p>A vertical line of numbers in a matrix, or a vector written vertically. <a href="06-matrices.html#vector">Lesson 6</a></p>
 
   <h2 id="csharp">C#</h2>
   <p>A programming language. Say "see sharp". It is a careful way to write instructions so a tool can check them and run them. <a href="00-programs.html#csharp">Lesson 0</a></p>
@@ -58,8 +64,14 @@
   <h2 id="double">Double</h2>
   <p>A C# type for a number that can have a fractional part, such as 0.5 or −1.25. The long name is double-precision floating-point number. <a href="01-arithmetic.html#types">Lesson 1</a></p>
 
+  <h2 id="dot-product">Dot product</h2>
+  <p>Multiply two lists pair by pair, then add. For a neuron, the dot product of the weights and the inputs is the weighted sum, before the bias. <a href="06-matrices.html#dot">Lesson 6</a></p>
+
   <h2 id="embedding">Embedding</h2>
   <p>A short list of numbers that stands for a token. In this course each word has two numbers. <a href="05-language-model.html#embedding">Lesson 5</a></p>
+
+  <h2 id="element-wise">Element-wise</h2>
+  <p>A step that applies one rule to each number on its own. ReLU on a vector is element-wise. The entries are not mixed together. <a href="06-matrices.html#bias">Lesson 6</a></p>
 
   <h2 id="epoch">Epoch</h2>
   <p>One pass through every example in the training set. <a href="04-xor.html#epoch">Lesson 4</a></p>
@@ -118,6 +130,12 @@
   <h2 id="mean-squared-error">Mean squared error</h2>
   <p>A loss equal to one half times the square of (prediction − target), for one example. The "mean" appears when you average that number over several examples. <a href="04-xor.html#loss">Lesson 4</a></p>
 
+  <h2 id="matrix">Matrix</h2>
+  <p>A rectangle of numbers. Each row is one horizontal line. Each column is one vertical line. <a href="06-matrices.html#matrix">Lesson 6</a></p>
+
+  <h2 id="matrix-multiplication">Matrix multiplication</h2>
+  <p>The dot product of each row of the left matrix with each column of the right matrix. One matrix times one vector computes a whole layer. <a href="06-matrices.html#multiply">Lesson 6</a></p>
+
   <h2 id="multiplication">Multiplication</h2>
   <p>The operation that scales a number. In C# the symbol is <code>*</code>. <a href="01-arithmetic.html#operations">Lesson 1</a></p>
 
@@ -157,11 +175,17 @@
   <h2 id="relu">ReLU</h2>
   <p>An activation function. If \(z\) is positive, ReLU returns \(z\). If \(z\) is negative or zero, ReLU returns 0. The name is short for rectified linear unit. <a href="02-neuron.html#relu">Lesson 2</a></p>
 
+  <h2 id="row">Row</h2>
+  <p>A horizontal line of numbers in a matrix. In a weight matrix, one row is one neuron's weights. <a href="06-matrices.html#matrix">Lesson 6</a></p>
+
   <h2 id="run">Run</h2>
   <p>To hand a program to the computer and let it follow the steps. With the .NET SDK, the command is <code>dotnet run</code>. <a href="00-programs.html#run">Lesson 0</a></p>
 
   <h2 id="sgd">Stochastic gradient descent</h2>
   <p>Gradient descent that updates the weights using one example at a time, or a small group, rather than the whole training set at once. Stochastic means the step depends on which example you drew. <a href="04-xor.html#sgd">Lesson 4</a></p>
+
+  <h2 id="shape">Shape</h2>
+  <p>The number of rows and the number of columns in a matrix, written rows by columns. A \(3 \times 2\) matrix has 3 rows and 2 columns. <a href="06-matrices.html#shape">Lesson 6</a></p>
 
   <h2 id="sigmoid">Sigmoid</h2>
   <p>An activation function that squashes any number into a value between 0 and 1: \(1 / (1 + e^{-z})\). <a href="02-neuron.html#sigmoid">Lesson 2</a></p>
@@ -187,8 +211,14 @@
   <h2 id="training-set">Training set</h2>
   <p>The list of examples the training loop practices on. For XOR, it is the four rows. For the language model, it is the word pairs from the sentences. <a href="04-xor.html#epoch">Lesson 4</a></p>
 
+  <h2 id="transpose">Transpose</h2>
+  <p>The matrix made by turning rows into columns. A column of length 2 becomes a row of length 2. The transpose of \(M\) is written \(M^{\mathsf T}\). <a href="06-matrices.html#transpose">Lesson 6</a></p>
+
   <h2 id="value">Value</h2>
   <p>The thing stored in a variable, such as the number 4. <a href="01-arithmetic.html#variable">Lesson 1</a></p>
+
+  <h2 id="vector">Vector</h2>
+  <p>An ordered list of numbers. A column vector is written vertically. Order matters. <a href="06-matrices.html#vector">Lesson 6</a></p>
 
   <h2 id="variable">Variable</h2>
   <p>A name that holds a value. You choose the name. Later lines can read it. <a href="01-arithmetic.html#variable">Lesson 1</a></p>

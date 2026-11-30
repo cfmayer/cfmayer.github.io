@@ -31,10 +31,11 @@
     <a href="03-layers.html">3</a>
     <a href="04-xor.html">4</a>
     <a href="05-language-model.html" aria-current="page">5</a>
+    <a href="06-matrices.html">6</a>
   </nav>
   <nav class="pager" aria-label="Nearby lessons">
     <a href="04-xor.html"><small>Previous</small>Learning XOR</a>
-    <a class="next" href="index.html#later"><small>Next</small>What comes next</a>
+    <a class="next" href="06-matrices.html"><small>Next</small>Matrices and layers</a>
   </nav>
 
   <h2 id="model">Guessing the next word</h2>
@@ -66,7 +67,7 @@
   <h2 id="one-hot">A one-hot vector picks a row</h2>
   <p class="def"><strong>One-hot vector.</strong> A one-hot vector is a list that is 0 in every slot except one slot, which is 1. The 1 marks the chosen token.</p>
   <p>Cat is index 1, so its one-hot vector is 0, 1, 0, 0.</p>
-  <p class="def" id="embedding"><strong>Embedding.</strong> An embedding is a short list of numbers that stands for a token. Each word has two numbers. The four rows are the embedding matrix. A matrix, here, is just a rectangle of numbers. The later lesson on matrices will do more with that word. You only need the rectangle.</p>
+  <p class="def" id="embedding"><strong>Embedding.</strong> An embedding is a short list of numbers that stands for a token. Each word has two numbers. The four rows are the embedding matrix. A matrix is a rectangle of numbers. <a href="06-matrices.html">Lesson 6</a> builds layers out of those rectangles. You only need the rectangle here.</p>
   <div class="scroll">
     <table>
       <thead><tr><th>Word</th><th>Number 0</th><th>Number 1</th></tr></thead>
@@ -772,11 +773,11 @@ Generated text, starting from the
   <div class="notebook">
     <p><strong>Notebook.</strong> <a href="notebooks/05-language-model.ipynb" download>Download lesson 5</a>. Open it in Visual Studio Code with the Polyglot Notebooks extension and the .NET (C#) kernel. One cell asks you to add a fourth copy of "the dog sat" and see whether greedy generation still picks cat.</p>
   </div>
-  <p>The next lessons, listed on the <a href="index.html#later">course overview</a>, scale this picture up: many tokens, attention, and ways to change weights without rewriting all of them. They are not written yet.</p>
+  <p>The next lesson writes this picture with matrices, and counts what happens when a layer is thousands of neurons wide. The lessons after that, listed on the <a href="index.html#later">course overview</a>, cover attention and the later ways to change weights. They are not written yet.</p>
 
   <nav class="pager" aria-label="Nearby lessons">
     <a href="04-xor.html"><small>Previous</small>Learning XOR</a>
-    <a class="next" href="index.html#later"><small>Next</small>What comes next</a>
+    <a class="next" href="06-matrices.html"><small>Next</small>Matrices and layers</a>
   </nav>
 </main>
 <footer class="site">

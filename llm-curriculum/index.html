@@ -24,7 +24,7 @@
   <p class="kicker">Course</p>
   <h1>How language models learn</h1>
   <p class="lede">A language model is a program that guesses the next piece of text. This course builds that idea from zero. You will see every weight, and you will see how training changes it.</p>
-  <p>Lessons 0 through 5 are written. Each one has a C# program, a picture, and a notebook. Later lessons are listed so you can see the road. They are not written yet, and they are not links.</p>
+  <p>Lessons 0 through 6 are written. Each one has a C# program, a picture, and a notebook. Later lessons are listed so you can see the road. They are not written yet, and they are not links.</p>
 
   <h2>How to read it</h2>
   <ul>
@@ -43,12 +43,12 @@
     <a class="card" href="03-layers.html"><h3><span class="num">3</span>Neurons that feed neurons</h3><p>A layer of three neurons, then one more neuron that reads their outputs.</p></a>
     <a class="card" href="04-xor.html"><h3><span class="num">4</span>Learning XOR</h3><p>Why one straight cut fails. Loss, gradient descent, and backpropagation for one full update. Then a training loop.</p></a>
     <a class="card" href="05-language-model.html"><h3><span class="num">5</span>A tiny language model</h3><p>Four words, embeddings, softmax, cross-entropy, one training step, and a program that writes “the cat sat”.</p></a>
+    <a class="card" href="06-matrices.html"><h3><span class="num">6</span>Matrices and layers at scale</h3><p>A matrix does a whole layer at once. Lesson 3 and the XOR update return as matrix arithmetic, then the count jumps to a billion weights.</p></a>
   </div>
 
   <h2 id="later">Part 2. Coming soon</h2>
   <p>These lessons are not written yet. The names are here so the path is visible. Nothing below is a link.</p>
-  <ol class="soon" start="6">
-    <li><span class="tag">Coming soon</span><br><strong>Matrices and layers at scale.</strong> A matrix is a rectangle of numbers. Real layers use them so thousands of neurons can be computed together.</li>
+  <ol class="soon" start="7">
     <li><span class="tag">Coming soon</span><br><strong>Optimizers: SGD, momentum, and Adam.</strong> An optimizer is the rule that turns a slope into a step. SGD is stochastic gradient descent, the one-example update from lesson 4. Momentum adds a running push. Adam keeps a separate step size for each weight.</li>
     <li><span class="tag">Coming soon</span><br><strong>Tokenization.</strong> A tokenizer cuts text into the tokens a model knows, including pieces of words.</li>
     <li><span class="tag">Coming soon</span><br><strong>Attention and the transformer block.</strong> Attention lets each token look at the other tokens. A transformer block is attention plus a small neuron layer, repeated.</li>

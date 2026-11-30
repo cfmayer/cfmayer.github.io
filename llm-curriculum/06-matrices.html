@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6: Matrices and layers at scale · How language models learn</title>
+<meta name="description" content="Vectors, matrices, the dot product, a whole layer as one multiply, batches, shapes, and the XOR step rewritten with the same numbers.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Lesson 6</p>
+  <h1>Matrices and layers at scale</h1>
+  <p class="lede">Lessons 2 through 5 computed one neuron at a time, inside a loop. A matrix does the whole layer in one multiply. The numbers from lessons 3 and 4 come back unchanged.</p>
+  <nav class="crumbs" aria-label="Lessons">
+    <a href="00-programs.html">0</a>
+    <a href="01-arithmetic.html">1</a>
+    <a href="02-neuron.html">2</a>
+    <a href="03-layers.html">3</a>
+    <a href="04-xor.html">4</a>
+    <a href="05-language-model.html">5</a>
+    <a href="06-matrices.html" aria-current="page">6</a>
+  </nav>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="05-language-model.html"><small>Previous</small>A tiny language model</a>
+    <a class="next" href="index.html#later"><small>Next</small>What comes next</a>
+  </nav>
+
+  <h2 id="vector">A vector is an ordered list</h2>
+  <p class="def"><strong>Vector.</strong> A vector is an ordered list of numbers. Order matters. The list 1 then 2 is a different vector from 2 then 1.</p>
+  <p class="def"><strong>Column.</strong> A column vector is written as a vertical list. We will write inputs this way.</p>
+  <p>The lesson 3 inputs are the column vector</p>
+  \[
+  x = \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+  \]
+  <p class="def"><strong>Row.</strong> A row vector is the same list written sideways. The transpose, defined below, turns a column into a row.</p>
+
+  <h2 id="matrix">A matrix is a rectangle</h2>
+  <p class="def"><strong>Matrix.</strong> A matrix is a rectangle of numbers. Each row is a horizontal line. Each column is a vertical line.</p>
+  <p class="def" id="shape"><strong>Shape.</strong> The shape of a matrix is two counts: the number of rows, then the number of columns. A matrix with 3 rows and 2 columns has shape \(3 \times 2\). Read that as "3 by 2".</p>
+  <p>Lesson 3 had three hidden neurons. Each neuron had two weights. Stack those weights as three rows:</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>weight on \(x_1\)</th><th>weight on \(x_2\)</th></tr></thead>
+      <tbody>
+        <tr><td>H1</td><td>1</td><td>0</td></tr>
+        <tr><td>H2</td><td>0</td><td>1</td></tr>
+        <tr><td>H3</td><td>0.5</td><td>0.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>That rectangle is the weight matrix \(W\). Its shape is \(3 \times 2\). Three neurons, two inputs.</p>
+  <figure class="fig">
+    <img src="figures/layer-matrix.svg" alt="Three neurons H1, H2, and H3 become the three rows of a 3 by 2 matrix: 1 0, then 0 1, then 0.5 0.5.">
+    <figcaption>One row of the matrix is one neuron's weights. The biases stay in their own column vector.</figcaption>
+  </figure>
+
+  <h2 id="dot">The dot product is the weighted sum</h2>
+  <p class="def"><strong>Dot product.</strong> The dot product of two vectors of the same length multiplies them pair by pair, then adds. That is the weighted sum from lesson 2, before the bias.</p>
+  <p>H1's weights are 1 and 0. The inputs are 1 and 2.</p>
+  <ol>
+    <li>\(1 \times 1 = 1\).</li>
+    <li>\(0 \times 2 = 0\).</li>
+    <li>Dot product: \(1 + 0 = 1\).</li>
+  </ol>
+  <p>H1's bias in lesson 3 was 0, so the pre-activation was also 1. The dot product is the weighted sum. The bias is added after it.</p>
+
+  <h2 id="multiply">One multiply computes the whole layer</h2>
+  <p class="def"><strong>Matrix multiplication.</strong> To multiply a matrix by a column vector, take the dot product of each row with that vector. The results form a new column. Row \(i\) of the matrix produces entry \(i\) of the result.</p>
+  <p>The inner counts must agree: \(W\) is \(3 \times 2\), and \(x\) is \(2 \times 1\). The 2s meet. The result shape is \(3 \times 1\).</p>
+  <figure class="fig">
+    <img src="figures/matrix-vector.svg" alt="Matrix with rows 1 0, 0 1, and 0.5 0.5, times the column 1, 2, equals the column 1, 2, 1.5. The third row is highlighted: 0.5 times 1 plus 0.5 times 2 equals 1.5.">
+    <figcaption>\(Wx\) before the bias. The highlighted row is H3.</figcaption>
+  </figure>
+  <h3>Row 0, neuron H1</h3>
+  <ol>
+    <li>\(1 \times 1 = 1\).</li>
+    <li>\(0 \times 2 = 0\).</li>
+    <li>Sum: \(1 + 0 = 1\).</li>
+  </ol>
+  <h3>Row 1, neuron H2</h3>
+  <ol>
+    <li>\(0 \times 1 = 0\).</li>
+    <li>\(1 \times 2 = 2\).</li>
+    <li>Sum: \(0 + 2 = 2\).</li>
+  </ol>
+  <h3>Row 2, neuron H3</h3>
+  <ol>
+    <li>\(0.5 \times 1 = 0.5\).</li>
+    <li>\(0.5 \times 2 = 1\).</li>
+    <li>Sum: \(0.5 + 1 = 1.5\).</li>
+  </ol>
+  <p>So</p>
+  \[
+  Wx = \begin{bmatrix} 1 \\ 2 \\ 1.5 \end{bmatrix}
+  \]
+  <p>In symbols, after the arithmetic:</p>
+  \[
+  (Wx)_i = \sum_k W_{ik}\, x_k
+  \]
+
+  <h2 id="bias">Add the bias, then activate element by element</h2>
+  <p>The bias is its own column vector, one number per neuron: 0, −3, and 0. Add it to \(Wx\) entry by entry.</p>
+  <ol>
+    <li>\(1 + 0 = 1\).</li>
+    <li>\(2 + (-3) = -1\).</li>
+    <li>\(1.5 + 0 = 1.5\).</li>
+  </ol>
+  <p class="def" id="elementwise"><strong>Element-wise.</strong> An element-wise step applies one rule to each number on its own. The numbers are not mixed. ReLU is element-wise.</p>
+  <ol>
+    <li>ReLU(1) = 1.</li>
+    <li>ReLU(−1) = 0.</li>
+    <li>ReLU(1.5) = 1.5.</li>
+  </ol>
+  <p>Those are the hidden outputs from lesson 3: 1, 0, and 1.5. The matrix multiply did not change the arithmetic. It packed the three neurons into one rectangle.</p>
+  <p>The output neuron is a \(1 \times 3\) matrix, because one neuron reads three hidden outputs. Its weights are 2, 5, and −1. Its bias is 1.</p>
+  <ol>
+    <li>\(2 \times 1 = 2\).</li>
+    <li>\(5 \times 0 = 0\).</li>
+    <li>\(-1 \times 1.5 = -1.5\).</li>
+    <li>Sum: \(2 + 0 + (-1.5) = 0.5\).</li>
+    <li>Add the bias: \(0.5 + 1 = 1.5\).</li>
+    <li>ReLU(1.5) = 1.5.</li>
+  </ol>
+  <p>That is the lesson 3 network output. Six multiplications built the hidden layer (\(3 \times 2\)). Three more built the output.</p>
+
+  <h2 id="stack">Stacking layers repeats the same recipe</h2>
+  <p>A network is this recipe, repeated. For each layer: multiply by that layer's weight matrix, add that layer's bias vector, then apply the activation element-wise.</p>
+  \[
+  z = Wx + b, \qquad a = \mathrm{ReLU}(z)
+  \]
+  <p>The vector \(a\) becomes the input of the next layer. Lesson 3 was two passes of that recipe. A deep network is many passes. The shapes change when the next matrix has a different number of rows, and they stay legal when each matrix's column count equals the length of the vector it multiplies.</p>
+
+  <h2 id="batch">A batch is a matrix of inputs</h2>
+  <p class="def"><strong>Batch.</strong> A batch is several inputs side by side. Each column is one example. Two examples make a matrix with two columns.</p>
+  <p>Keep the lesson 3 input as column 0. Add a second example, \(x_1 = 0\), \(x_2 = 1\), as column 1.</p>
+  \[
+  X = \begin{bmatrix} 1 &amp; 0 \\ 2 &amp; 1 \end{bmatrix}
+  \]
+  <p>\(W\) is \(3 \times 2\). \(X\) is \(2 \times 2\). The inner 2s match. The result is \(3 \times 2\): one column per example.</p>
+  <p>Column 0 is the multiply you already did: sums 1, 2, and 1.5. Column 1 is new.</p>
+  <h3>Column 1, row 0</h3>
+  <ol>
+    <li>\(1 \times 0 = 0\).</li>
+    <li>\(0 \times 1 = 0\).</li>
+    <li>Sum: \(0 + 0 = 0\).</li>
+  </ol>
+  <h3>Column 1, row 1</h3>
+  <ol>
+    <li>\(0 \times 0 = 0\).</li>
+    <li>\(1 \times 1 = 1\).</li>
+    <li>Sum: \(0 + 1 = 1\).</li>
+  </ol>
+  <h3>Column 1, row 2</h3>
+  <ol>
+    <li>\(0.5 \times 0 = 0\).</li>
+    <li>\(0.5 \times 1 = 0.5\).</li>
+    <li>Sum: \(0 + 0.5 = 0.5\).</li>
+  </ol>
+  <p>Add the same bias column to every column of the product.</p>
+  <ol>
+    <li>Column 0: \(1 + 0 = 1\), \(2 + (-3) = -1\), \(1.5 + 0 = 1.5\).</li>
+    <li>Column 1: \(0 + 0 = 0\), \(1 + (-3) = -2\), \(0.5 + 0 = 0.5\).</li>
+  </ol>
+  <p>ReLU, element by element, gives columns \((1, 0, 1.5)\) and \((0, 0, 0.5)\).</p>
+  <p>The multiplication count is neurons times inputs times examples: \(3 \times 2 \times 2 = 12\). One example needed 6. Two examples need 12. The matrix multiply is those 12 products, arranged in a rectangle.</p>
+
+  <h2 id="shapes">Shapes have to line up</h2>
+  <p>Look at the two numbers in the middle. They are the columns of the left matrix and the rows of the right matrix. They must be equal. The result takes its rows from the left matrix and its columns from the right matrix.</p>
+  <figure class="fig">
+    <img src="figures/shapes.svg" alt="Left: 3 by 2 times 2 by 1 lines up, because both inner numbers are 2, and the result is 3 by 1. Right: 3 by 2 times 3 by 1 does not line up, because the inner numbers are 2 and 3.">
+    <figcaption>A \(3 \times 2\) matrix can meet a \(2 \times 1\) vector. It cannot meet a \(3 \times 1\) vector. The inner 2 and the inner 3 disagree.</figcaption>
+  </figure>
+  <ul>
+    <li>\(3 \times 2\) times \(2 \times 1\): the inner numbers are both 2. The result is \(3 \times 1\).</li>
+    <li>\(3 \times 2\) times \(3 \times 1\): the inner numbers are 2 and 3. There is no product.</li>
+    <li>\(3 \times 2\) times \(2 \times 2\): the inner numbers are both 2. The result is \(3 \times 2\). That was the batch.</li>
+  </ul>
+
+  <h2 id="xor">The XOR network, written as matrices</h2>
+  <p>Lesson 4's hidden weights, in the same order, are a \(2 \times 2\) matrix. The bias is a \(2 \times 1\) vector. The input \((1, 0)\) is a column.</p>
+  \[
+  W = \begin{bmatrix} 0.5 &amp; 0.5 \\ -0.5 &amp; 0.5 \end{bmatrix},
+  \quad
+  b = \begin{bmatrix} 0.5 \\ 1 \end{bmatrix},
+  \quad
+  x = \begin{bmatrix} 1 \\ 0 \end{bmatrix}
+  \]
+  <h3>Hidden products</h3>
+  <ol>
+    <li>Row 0: \(0.5 \times 1 = 0.5\), and \(0.5 \times 0 = 0\). Sum \(0.5 + 0 = 0.5\).</li>
+    <li>Row 1: \(-0.5 \times 1 = -0.5\), and \(0.5 \times 0 = 0\). Sum \(-0.5 + 0 = -0.5\).</li>
+  </ol>
+  <h3>Add the bias</h3>
+  <ol>
+    <li>\(0.5 + 0.5 = 1\).</li>
+    <li>\(-0.5 + 1 = 0.5\).</li>
+  </ol>
+  <p>ReLU(1) = 1 and ReLU(0.5) = 0.5. Those are \(a_0\) and \(a_1\) from lesson 4.</p>
+  <h3>Output row</h3>
+  <p>The output weights are a \(1 \times 2\) matrix: 0.5 and 0.5. The bias is 0.</p>
+  <ol>
+    <li>\(0.5 \times 1 = 0.5\).</li>
+    <li>\(0.5 \times 0.5 = 0.25\).</li>
+    <li>Sum: \(0.5 + 0.25 = 0.75\).</li>
+    <li>\(y = 0.75 + 0 = 0.75\).</li>
+  </ol>
+  <p>The target is 1. Then \(y - t = 0.75 - 1 = -0.25\), and the loss is \(0.5 \times (-0.25) \times (-0.25) = 0.5 \times 0.0625 = 0.03125\). Same forward pass as lesson 4.</p>
+
+  <h2 id="transpose">The same update, with a transpose</h2>
+  <p class="def"><strong>Transpose.</strong> The transpose of a matrix flips it across its diagonal. Rows become columns. A \(2 \times 1\) column becomes a \(1 \times 2\) row. The transpose of \(M\) is written \(M^{\mathsf T}\).</p>
+  <p>The hidden outputs as a column are 1 and 0.5. Their transpose is the row \(1,\ 0.5\).</p>
+  <p>The slope of the output weights is that row, scaled by \(dL/dy\). Lesson 4 found \(dL/dy = -0.25\).</p>
+  <ol>
+    <li>\(-0.25 \times 1 = -0.25\). That is the slope of \(v_0\).</li>
+    <li>\(-0.25 \times 0.5 = -0.125\). That is the slope of \(v_1\).</li>
+  </ol>
+  <p>In matrix form, a \(1 \times 1\) matrix holding −0.25 times a \(1 \times 2\) row gives a \(1 \times 2\) gradient. The inner dimensions are both 1, so they line up.</p>
+  <p>To push the slope back to the hidden layer, flip the output weights into a column and multiply. The output weights are the row 0.5, 0.5. The transpose is the column 0.5, 0.5. Times −0.25:</p>
+  <ol>
+    <li>\(0.5 \times -0.25 = -0.125\).</li>
+    <li>\(0.5 \times -0.25 = -0.125\).</li>
+  </ol>
+  <p>The ReLU slopes at \(z = 1\) and \(z = 0.5\) are both 1. Multiply element by element:</p>
+  <ol>
+    <li>\(-0.125 \times 1 = -0.125\).</li>
+    <li>\(-0.125 \times 1 = -0.125\).</li>
+  </ol>
+  <p>Call this column \(\delta\). It is \(\delta_0\) and \(\delta_1\) from lesson 4.</p>
+  <p>The input transpose is the row \(1,\ 0\). The gradient of \(W\) is the outer product \(\delta\, x^{\mathsf T}\). A \(2 \times 1\) times a \(1 \times 2\) is a \(2 \times 2\).</p>
+  <ol>
+    <li>Row 0, column 0: \(-0.125 \times 1 = -0.125\).</li>
+    <li>Row 0, column 1: \(-0.125 \times 0 = 0\).</li>
+    <li>Row 1, column 0: \(-0.125 \times 1 = -0.125\).</li>
+    <li>Row 1, column 1: \(-0.125 \times 0 = 0\).</li>
+  </ol>
+  <p>The learning rate is still 0.5. New matrix = old matrix − (learning rate × gradient).</p>
+  <ol>
+    <li>\(0.5 - (0.5 \times -0.125) = 0.5 - (-0.0625) = 0.5625\).</li>
+    <li>\(0.5 - (0.5 \times 0) = 0.5 - 0 = 0.5\).</li>
+    <li>\(-0.5 - (0.5 \times -0.125) = -0.5 - (-0.0625) = -0.4375\).</li>
+    <li>\(0.5 - 0 = 0.5\).</li>
+  </ol>
+  <p>Hidden bias: \(0.5 - (-0.0625) = 0.5625\), and \(1 - (-0.0625) = 1.0625\).</p>
+  <p>Output weights: \(0.5 - (0.5 \times -0.25) = 0.5 - (-0.125) = 0.625\), and \(0.5 - (0.5 \times -0.125) = 0.5 - (-0.0625) = 0.5625\).</p>
+  <p>Output bias: \(0 - (0.5 \times -0.25) = 0 - (-0.125) = 0.125\).</p>
+  <p>Those are the nine new numbers from lesson 4. The transpose is what lets the slope of a later layer become a matrix the same shape as the earlier weights.</p>
+  \[
+  \frac{\partial L}{\partial W} = \delta\, x^{\mathsf T}
+  \]
+
+  <h2 id="count">How many parameters, and why the count explodes</h2>
+  <p>A layer with \(n\) neurons and \(m\) inputs stores \(n \times m\) weights and \(n\) biases. The parameter count is \(n \times m + n\).</p>
+  <ol>
+    <li>Lesson 3's hidden layer: \(3 \times 2 = 6\) weights, plus 3 biases, is 9 parameters.</li>
+    <li>Its output layer: \(1 \times 3 = 3\) weights, plus 1 bias, is 4 parameters.</li>
+    <li>The network total: \(9 + 4 = 13\).</li>
+    <li>The XOR network: \(2 \times 2 + 2\) hidden parameters, plus \(1 \times 2 + 1\) output parameters, is \(6 + 3 = 9\). Those are the nine numbers the lesson 4 update changed.</li>
+  </ol>
+  <p>A square layer has the same width on both sides. Width 4096 means 4096 neurons and 4096 inputs. \(4096 = 2^{12}\).</p>
+  <ol>
+    <li>Weights: \(2^{12} \times 2^{12} = 2^{24}\).</li>
+    <li>\(2^{10} = 1024\), so \(2^{20} = 1024 \times 1024 = 1048576\).</li>
+    <li>\(2^{24} = 16 \times 1048576 = 16777216\).</li>
+    <li>Biases: 4096.</li>
+    <li>Parameters: \(16777216 + 4096 = 16781312\).</li>
+  </ol>
+  <p>One input through that layer costs 16777216 multiplications, one for each weight. The additions are a similar count. The bias adds 4096 more additions, and no multiplications.</p>
+  <p>Stack 64 of those layers. \(64 = 2^{6}\), so the weights are \(2^{6} \times 2^{24} = 2^{30}\).</p>
+  <ol>
+    <li>\(2^{30} = 1073741824\). That is 64 times 16777216.</li>
+    <li>Biases: \(64 \times 4096 = 262144\).</li>
+    <li>Parameters in the stack: \(1073741824 + 262144 = 1074003968\).</li>
+  </ol>
+  <p>About 1.07 billion parameters, and the same number of multiplications for a single input, sit in the weight matrices alone. A real language model also has attention weights. That lesson is still ahead. The point of this count is the square: doubling the width multiplies the weights by four, because both sides of the rectangle grow.</p>
+  <figure class="fig">
+    <img src="figures/param-growth.svg" alt="Bar chart of weights in a square layer. Width 4 has 16 weights, width 16 has 256, width 64 has 4096, width 256 has 65536, width 1024 has 1048576, and width 4096 has 16777216. Bar lengths are logarithmic.">
+    <figcaption>Weights only, for a square layer. The bar lengths are logarithmic so width 4096 still fits. The counts printed beside the bars are exact.</figcaption>
+  </figure>
+
+  <h2>The program</h2>
+  <p>Two files live in <code>llm-curriculum/code/lesson-06</code>. <code>Matrix.cs</code> is the helper: multiply, add, transpose, scale, and an element-wise map. It uses only the C# language. <code>Program.cs</code> runs the examples above. From that folder, run <code>dotnet run</code>. Every "matches" line should say yes.</p>
+  <p class="label">Matrix.cs</p>
+  <pre><code>// A small matrix type. No library. Rows and columns are counted from 0.
+
+using System.Globalization;
+
+sealed class Matrix
+{
+    readonly double[,] cells;
+
+    public int Rows =&gt; cells.GetLength(0);
+    public int Cols =&gt; cells.GetLength(1);
+
+    public Matrix(double[,] cells)
+    {
+        this.cells = cells;
+    }
+
+    public static Matrix FromRows(params double[][] rows)
+    {
+        int rowCount = rows.Length;
+        int colCount = rows[0].Length;
+        var cells = new double[rowCount, colCount];
+        for (int row = 0; row &lt; rowCount; row++)
+        {
+            for (int col = 0; col &lt; colCount; col++)
+            {
+                cells[row, col] = rows[row][col];
+            }
+        }
+        return new Matrix(cells);
+    }
+
+    public static string F(double x) =&gt;
+        (x == 0 ? 0 : x).ToString(&quot;0.######&quot;, CultureInfo.InvariantCulture);
+
+    public double At(int row, int col) =&gt; cells[row, col];
+
+    public string ShapeText() =&gt; Rows + &quot;x&quot; + Cols;
+
+    public bool LinesUpWith(Matrix right) =&gt; Cols == right.Rows;
+
+    public Matrix Multiply(Matrix right)
+    {
+        if (!LinesUpWith(right))
+        {
+            throw new InvalidOperationException(
+                ShapeText() + &quot; times &quot; + right.ShapeText() + &quot; does not line up&quot;);
+        }
+
+        var result = new double[Rows, right.Cols];
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            for (int col = 0; col &lt; right.Cols; col++)
+            {
+                double sum = 0;
+                for (int k = 0; k &lt; Cols; k++)
+                {
+                    sum += cells[row, k] * right.cells[k, col];
+                }
+                result[row, col] = sum;
+            }
+        }
+        return new Matrix(result);
+    }
+
+    public Matrix Add(Matrix other)
+    {
+        var result = new double[Rows, Cols];
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            for (int col = 0; col &lt; Cols; col++)
+            {
+                result[row, col] = cells[row, col] + other.cells[row, col];
+            }
+        }
+        return new Matrix(result);
+    }
+
+    // Add one column to every column. That is how a bias meets a batch.
+    public Matrix AddToEachColumn(Matrix column)
+    {
+        var result = new double[Rows, Cols];
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            for (int col = 0; col &lt; Cols; col++)
+            {
+                result[row, col] = cells[row, col] + column.cells[row, 0];
+            }
+        }
+        return new Matrix(result);
+    }
+
+    public Matrix Subtract(Matrix other)
+    {
+        var result = new double[Rows, Cols];
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            for (int col = 0; col &lt; Cols; col++)
+            {
+                result[row, col] = cells[row, col] - other.cells[row, col];
+            }
+        }
+        return new Matrix(result);
+    }
+
+    public Matrix Scale(double factor)
+    {
+        var result = new double[Rows, Cols];
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            for (int col = 0; col &lt; Cols; col++)
+            {
+                result[row, col] = cells[row, col] * factor;
+            }
+        }
+        return new Matrix(result);
+    }
+
+    public Matrix MultiplyElements(Matrix other)
+    {
+        var result = new double[Rows, Cols];
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            for (int col = 0; col &lt; Cols; col++)
+            {
+                result[row, col] = cells[row, col] * other.cells[row, col];
+            }
+        }
+        return new Matrix(result);
+    }
+
+    public Matrix Map(Func&lt;double, double&gt; rule)
+    {
+        var result = new double[Rows, Cols];
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            for (int col = 0; col &lt; Cols; col++)
+            {
+                result[row, col] = rule(cells[row, col]);
+            }
+        }
+        return new Matrix(result);
+    }
+
+    public Matrix Transpose()
+    {
+        var result = new double[Cols, Rows];
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            for (int col = 0; col &lt; Cols; col++)
+            {
+                result[col, row] = cells[row, col];
+            }
+        }
+        return new Matrix(result);
+    }
+
+    public void Write(string title)
+    {
+        Console.WriteLine(title + &quot;  shape &quot; + ShapeText());
+        for (int row = 0; row &lt; Rows; row++)
+        {
+            var parts = new string[Cols];
+            for (int col = 0; col &lt; Cols; col++)
+            {
+                parts[col] = F(cells[row, col]);
+            }
+            Console.WriteLine(&quot;  &quot; + string.Join(&quot;  &quot;, parts));
+        }
+    }
+}</code></pre>
+  <p class="label">Program.cs</p>
+  <pre><code>// Lesson 6. Matrices, and a whole layer in one multiply.
+// Run from this folder: dotnet run
+
+using System.Globalization;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+string F(double x) =&gt; Matrix.F(x);
+
+double Relu(double z) =&gt; z &gt; 0 ? z : 0;
+double ReluSlope(double z) =&gt; z &gt; 0 ? 1 : 0;
+
+void Products(string label, Matrix left, Matrix right, int col)
+{
+    Console.WriteLine(label);
+    for (int row = 0; row &lt; left.Rows; row++)
+    {
+        double sum = 0;
+        for (int k = 0; k &lt; left.Cols; k++)
+        {
+            double prod = left.At(row, k) * right.At(k, col);
+            sum += prod;
+            Console.WriteLine(
+                &quot;  row &quot; + row + &quot;: &quot; + F(left.At(row, k)) + &quot; * &quot; + F(right.At(k, col)) + &quot; = &quot; + F(prod));
+        }
+        Console.WriteLine(&quot;  row &quot; + row + &quot; sum = &quot; + F(sum));
+    }
+}
+
+void Shapes(Matrix left, Matrix right)
+{
+    Console.WriteLine(&quot;  &quot; + left.ShapeText() + &quot; times &quot; + right.ShapeText());
+    if (left.LinesUpWith(right))
+    {
+        Console.WriteLine(&quot;  inner &quot; + left.Cols + &quot; matches &quot; + right.Rows);
+        Console.WriteLine(&quot;  result shape &quot; + left.Rows + &quot;x&quot; + right.Cols);
+    }
+    else
+    {
+        Console.WriteLine(&quot;  inner &quot; + left.Cols + &quot; and &quot; + right.Rows + &quot; differ&quot;);
+        Console.WriteLine(&quot;  no product&quot;);
+    }
+}
+
+bool Same(Matrix a, Matrix b)
+{
+    if (a.Rows != b.Rows || a.Cols != b.Cols) return false;
+    for (int row = 0; row &lt; a.Rows; row++)
+    {
+        for (int col = 0; col &lt; a.Cols; col++)
+        {
+            if (a.At(row, col) != b.At(row, col)) return false;
+        }
+    }
+    return true;
+}
+
+Console.WriteLine(&quot;Dot product&quot;);
+Console.WriteLine(&quot;  weight 1 * input 1 = &quot; + F(1 * 1.0));
+Console.WriteLine(&quot;  weight 0 * input 2 = &quot; + F(0 * 2.0));
+Console.WriteLine(&quot;  dot product = &quot; + F(1 * 1.0 + 0 * 2.0));
+
+// Lesson 3 hidden layer. Each row of W is one neuron.
+Matrix hiddenW = Matrix.FromRows(
+    [1, 0],
+    [0, 1],
+    [0.5, 0.5]);
+Matrix x = Matrix.FromRows(
+    [1],
+    [2]);
+Matrix hiddenBias = Matrix.FromRows(
+    [0],
+    [-3],
+    [0]);
+
+Console.WriteLine(&quot;Hidden layer, one matrix times one vector&quot;);
+hiddenW.Write(&quot;W&quot;);
+x.Write(&quot;x&quot;);
+Products(&quot;products&quot;, hiddenW, x, 0);
+Matrix wx = hiddenW.Multiply(x);
+wx.Write(&quot;Wx&quot;);
+hiddenBias.Write(&quot;bias&quot;);
+Matrix zHidden = wx.Add(hiddenBias);
+Console.WriteLine(&quot;z = Wx + bias&quot;);
+for (int row = 0; row &lt; zHidden.Rows; row++)
+{
+    double left = wx.At(row, 0);
+    double bias = hiddenBias.At(row, 0);
+    string biasText = bias &lt; 0 ? &quot;(&quot; + F(bias) + &quot;)&quot; : F(bias);
+    Console.WriteLine(&quot;  &quot; + F(left) + &quot; + &quot; + biasText + &quot; = &quot; + F(zHidden.At(row, 0)));
+}
+Matrix aHidden = zHidden.Map(Relu);
+Console.WriteLine(&quot;ReLU, element by element&quot;);
+for (int row = 0; row &lt; aHidden.Rows; row++)
+{
+    Console.WriteLine(&quot;  ReLU(&quot; + F(zHidden.At(row, 0)) + &quot;) = &quot; + F(aHidden.At(row, 0)));
+}
+Matrix lesson3Hidden = Matrix.FromRows([1], [0], [1.5]);
+Console.WriteLine(&quot;matches lesson 3 hidden outputs: &quot; + (Same(aHidden, lesson3Hidden) ? &quot;yes&quot; : &quot;no&quot;));
+
+Matrix outputW = Matrix.FromRows([2, 5, -1]);
+Matrix outputBias = Matrix.FromRows([1]);
+Console.WriteLine(&quot;Output layer&quot;);
+outputW.Write(&quot;W&quot;);
+aHidden.Write(&quot;a&quot;);
+Products(&quot;products&quot;, outputW, aHidden, 0);
+Matrix outputWx = outputW.Multiply(aHidden);
+double outputZ = outputWx.At(0, 0) + outputBias.At(0, 0);
+Console.WriteLine(&quot;  &quot; + F(outputWx.At(0, 0)) + &quot; + &quot; + F(outputBias.At(0, 0)) + &quot; = &quot; + F(outputZ));
+Console.WriteLine(&quot;  ReLU(&quot; + F(outputZ) + &quot;) = &quot; + F(Relu(outputZ)));
+Console.WriteLine(&quot;matches lesson 3 network output: &quot; + (Relu(outputZ) == 1.5 ? &quot;yes&quot; : &quot;no&quot;));
+Console.WriteLine(&quot;multiplications for one input = &quot; + (hiddenW.Rows * hiddenW.Cols));
+
+Console.WriteLine(&quot;Batch of two columns&quot;);
+Matrix batch = Matrix.FromRows(
+    [1, 0],
+    [2, 1]);
+batch.Write(&quot;X&quot;);
+Matrix batchWx = hiddenW.Multiply(batch);
+for (int col = 0; col &lt; batch.Cols; col++)
+{
+    Products(&quot;column &quot; + col, hiddenW, batch, col);
+}
+Matrix batchZ = batchWx.AddToEachColumn(hiddenBias);
+batchZ.Write(&quot;z = WX + bias&quot;);
+Matrix batchA = batchZ.Map(Relu);
+batchA.Write(&quot;ReLU&quot;);
+int batchMultiplies = hiddenW.Rows * hiddenW.Cols * batch.Cols;
+Console.WriteLine(&quot;multiplications = &quot; + hiddenW.Rows + &quot; * &quot; + hiddenW.Cols + &quot; * &quot; + batch.Cols + &quot; = &quot; + batchMultiplies);
+
+Console.WriteLine(&quot;Shapes&quot;);
+Shapes(hiddenW, x);
+Matrix bad = Matrix.FromRows([1], [2], [3]);
+Shapes(hiddenW, bad);
+Shapes(hiddenW, batch);
+
+Console.WriteLine(&quot;XOR forward, matrix form&quot;);
+Matrix xorW = Matrix.FromRows(
+    [0.5, 0.5],
+    [-0.5, 0.5]);
+Matrix xorBias = Matrix.FromRows(
+    [0.5],
+    [1]);
+Matrix xorX = Matrix.FromRows(
+    [1],
+    [0]);
+xorW.Write(&quot;hidden W&quot;);
+xorX.Write(&quot;x&quot;);
+Products(&quot;hidden products&quot;, xorW, xorX, 0);
+Matrix xorWx = xorW.Multiply(xorX);
+Matrix xorZ = xorWx.Add(xorBias);
+Console.WriteLine(&quot;z = Wx + bias&quot;);
+Console.WriteLine(&quot;  &quot; + F(xorWx.At(0, 0)) + &quot; + &quot; + F(xorBias.At(0, 0)) + &quot; = &quot; + F(xorZ.At(0, 0)));
+Console.WriteLine(&quot;  &quot; + F(xorWx.At(1, 0)) + &quot; + &quot; + F(xorBias.At(1, 0)) + &quot; = &quot; + F(xorZ.At(1, 0)));
+Matrix xorA = xorZ.Map(Relu);
+Console.WriteLine(&quot;ReLU&quot;);
+Console.WriteLine(&quot;  ReLU(&quot; + F(xorZ.At(0, 0)) + &quot;) = &quot; + F(xorA.At(0, 0)));
+Console.WriteLine(&quot;  ReLU(&quot; + F(xorZ.At(1, 0)) + &quot;) = &quot; + F(xorA.At(1, 0)));
+Matrix xorV = Matrix.FromRows([0.5, 0.5]);
+Matrix xorOutBias = Matrix.FromRows([0]);
+Products(&quot;output products&quot;, xorV, xorA, 0);
+double outP0 = xorV.At(0, 0) * xorA.At(0, 0);
+double outP1 = xorV.At(0, 1) * xorA.At(1, 0);
+double y = outP0 + outP1 + xorOutBias.At(0, 0);
+Console.WriteLine(&quot;  y = &quot; + F(outP0) + &quot; + &quot; + F(outP1) + &quot; + &quot; + F(xorOutBias.At(0, 0)) + &quot; = &quot; + F(y));
+double target = 1;
+double dLdY = y - target;
+double loss = 0.5 * dLdY * dLdY;
+Console.WriteLine(&quot;  prediction - target = &quot; + F(y) + &quot; - &quot; + F(target) + &quot; = &quot; + F(dLdY));
+Console.WriteLine(&quot;  loss = 0.5 * &quot; + F(dLdY * dLdY) + &quot; = &quot; + F(loss));
+Console.WriteLine(&quot;matches lesson 4 forward: &quot; + (y == 0.75 &amp;&amp; loss == 0.03125 ? &quot;yes&quot; : &quot;no&quot;));
+
+Console.WriteLine(&quot;XOR backward, matrix form&quot;);
+Matrix upstream = Matrix.FromRows([dLdY]);
+upstream.Write(&quot;dL/dy&quot;);
+Matrix aT = xorA.Transpose();
+aT.Write(&quot;a transpose&quot;);
+Matrix vGrad = upstream.Multiply(aT);
+Console.WriteLine(&quot;gradient of V = dL/dy times a transpose&quot;);
+Console.WriteLine(&quot;  &quot; + F(dLdY) + &quot; * &quot; + F(xorA.At(0, 0)) + &quot; = &quot; + F(vGrad.At(0, 0)));
+Console.WriteLine(&quot;  &quot; + F(dLdY) + &quot; * &quot; + F(xorA.At(1, 0)) + &quot; = &quot; + F(vGrad.At(0, 1)));
+Matrix vT = xorV.Transpose();
+vT.Write(&quot;V transpose&quot;);
+Matrix hiddenSignal = vT.Multiply(upstream);
+Console.WriteLine(&quot;V transpose times dL/dy&quot;);
+Console.WriteLine(&quot;  &quot; + F(vT.At(0, 0)) + &quot; * &quot; + F(dLdY) + &quot; = &quot; + F(hiddenSignal.At(0, 0)));
+Console.WriteLine(&quot;  &quot; + F(vT.At(1, 0)) + &quot; * &quot; + F(dLdY) + &quot; = &quot; + F(hiddenSignal.At(1, 0)));
+Matrix slopes = xorZ.Map(ReluSlope);
+slopes.Write(&quot;ReLU slopes&quot;);
+Matrix delta = hiddenSignal.MultiplyElements(slopes);
+Console.WriteLine(&quot;element-wise with the ReLU slopes&quot;);
+Console.WriteLine(&quot;  &quot; + F(hiddenSignal.At(0, 0)) + &quot; * &quot; + F(slopes.At(0, 0)) + &quot; = &quot; + F(delta.At(0, 0)));
+Console.WriteLine(&quot;  &quot; + F(hiddenSignal.At(1, 0)) + &quot; * &quot; + F(slopes.At(1, 0)) + &quot; = &quot; + F(delta.At(1, 0)));
+Matrix xT = xorX.Transpose();
+xT.Write(&quot;x transpose&quot;);
+Matrix wGrad = delta.Multiply(xT);
+Console.WriteLine(&quot;gradient of W = delta times x transpose&quot;);
+for (int row = 0; row &lt; wGrad.Rows; row++)
+{
+    for (int col = 0; col &lt; wGrad.Cols; col++)
+    {
+        Console.WriteLine(
+            &quot;  row &quot; + row + &quot; col &quot; + col + &quot;: &quot; +
+            F(delta.At(row, 0)) + &quot; * &quot; + F(xT.At(0, col)) + &quot; = &quot; + F(wGrad.At(row, col)));
+    }
+}
+
+double rate = 0.5;
+Matrix newW = xorW.Subtract(wGrad.Scale(rate));
+Matrix newBias = xorBias.Subtract(delta.Scale(rate));
+Matrix newV = xorV.Subtract(vGrad.Scale(rate));
+Matrix newOutBias = xorOutBias.Subtract(upstream.Scale(rate));
+Console.WriteLine(&quot;updated hidden W&quot;);
+for (int row = 0; row &lt; newW.Rows; row++)
+{
+    for (int col = 0; col &lt; newW.Cols; col++)
+    {
+        double change = rate * wGrad.At(row, col);
+        Console.WriteLine(
+            &quot;  row &quot; + row + &quot; col &quot; + col + &quot;: &quot; +
+            F(xorW.At(row, col)) + &quot; - (&quot; + F(change) + &quot;) = &quot; + F(newW.At(row, col)));
+    }
+}
+Console.WriteLine(&quot;updated hidden bias&quot;);
+for (int row = 0; row &lt; newBias.Rows; row++)
+{
+    double change = rate * delta.At(row, 0);
+    Console.WriteLine(
+        &quot;  &quot; + F(xorBias.At(row, 0)) + &quot; - (&quot; + F(change) + &quot;) = &quot; + F(newBias.At(row, 0)));
+}
+Console.WriteLine(&quot;updated V&quot;);
+for (int col = 0; col &lt; newV.Cols; col++)
+{
+    double change = rate * vGrad.At(0, col);
+    Console.WriteLine(
+        &quot;  &quot; + F(xorV.At(0, col)) + &quot; - (&quot; + F(change) + &quot;) = &quot; + F(newV.At(0, col)));
+}
+double outChange = rate * upstream.At(0, 0);
+Console.WriteLine(
+    &quot;updated output bias: &quot; + F(0) + &quot; - (&quot; + F(outChange) + &quot;) = &quot; + F(newOutBias.At(0, 0)));
+
+Matrix expectW = Matrix.FromRows([0.5625, 0.5], [-0.4375, 0.5]);
+Matrix expectB = Matrix.FromRows([0.5625], [1.0625]);
+Matrix expectV = Matrix.FromRows([0.625, 0.5625]);
+bool xorMatch = Same(newW, expectW) &amp;&amp; Same(newBias, expectB) &amp;&amp; Same(newV, expectV) &amp;&amp; newOutBias.At(0, 0) == 0.125;
+Console.WriteLine(&quot;matches lesson 4 update: &quot; + (xorMatch ? &quot;yes&quot; : &quot;no&quot;));
+
+Console.WriteLine(&quot;Parameter counts&quot;);
+int hiddenParams = hiddenW.Rows * hiddenW.Cols + hiddenBias.Rows;
+int outputParams = outputW.Rows * outputW.Cols + outputBias.Rows;
+Console.WriteLine(&quot;  lesson 3 hidden weights = &quot; + hiddenW.Rows + &quot; * &quot; + hiddenW.Cols + &quot; = &quot; + (hiddenW.Rows * hiddenW.Cols));
+Console.WriteLine(&quot;  lesson 3 hidden biases = &quot; + hiddenBias.Rows);
+Console.WriteLine(&quot;  lesson 3 hidden parameters = &quot; + hiddenParams);
+Console.WriteLine(&quot;  lesson 3 output parameters = &quot; + outputParams);
+Console.WriteLine(&quot;  lesson 3 total = &quot; + (hiddenParams + outputParams));
+int xorParams = xorW.Rows * xorW.Cols + xorBias.Rows + xorV.Rows * xorV.Cols + 1;
+Console.WriteLine(&quot;  XOR parameters = &quot; + xorParams);
+
+long width = 4096;
+long squareWeights = width * width;
+long squareBiases = width;
+long squareParams = squareWeights + squareBiases;
+Console.WriteLine(&quot;  4096 * 4096 = &quot; + squareWeights);
+Console.WriteLine(&quot;  biases = &quot; + squareBiases);
+Console.WriteLine(&quot;  one layer parameters = &quot; + squareParams);
+Console.WriteLine(&quot;  multiplications for one input = &quot; + squareWeights);
+
+long layers = 64;
+long stackWeights = layers * squareWeights;
+long stackBiases = layers * squareBiases;
+long stackParams = stackWeights + stackBiases;
+Console.WriteLine(&quot;  64 * &quot; + squareWeights + &quot; = &quot; + stackWeights);
+Console.WriteLine(&quot;  64 * &quot; + squareBiases + &quot; = &quot; + stackBiases);
+Console.WriteLine(&quot;  64-layer parameters = &quot; + stackParams);
+Console.WriteLine(&quot;  multiplications for one input through 64 layers = &quot; + stackWeights);
+
+Console.WriteLine(&quot;Growth of a square layer, weights only&quot;);
+int[] widths = [4, 16, 64, 256, 1024, 4096];
+foreach (int n in widths)
+{
+    long count = (long)n * n;
+    Console.WriteLine(&quot;  width &quot; + n + &quot; weights &quot; + count);
+}</code></pre>
+  <p class="label">Expected output</p>
+  <pre class="out"><code>Dot product
+  weight 1 * input 1 = 1
+  weight 0 * input 2 = 0
+  dot product = 1
+Hidden layer, one matrix times one vector
+W  shape 3x2
+  1  0
+  0  1
+  0.5  0.5
+x  shape 2x1
+  1
+  2
+products
+  row 0: 1 * 1 = 1
+  row 0: 0 * 2 = 0
+  row 0 sum = 1
+  row 1: 0 * 1 = 0
+  row 1: 1 * 2 = 2
+  row 1 sum = 2
+  row 2: 0.5 * 1 = 0.5
+  row 2: 0.5 * 2 = 1
+  row 2 sum = 1.5
+Wx  shape 3x1
+  1
+  2
+  1.5
+bias  shape 3x1
+  0
+  -3
+  0
+z = Wx + bias
+  1 + 0 = 1
+  2 + (-3) = -1
+  1.5 + 0 = 1.5
+ReLU, element by element
+  ReLU(1) = 1
+  ReLU(-1) = 0
+  ReLU(1.5) = 1.5
+matches lesson 3 hidden outputs: yes
+Output layer
+W  shape 1x3
+  2  5  -1
+a  shape 3x1
+  1
+  0
+  1.5
+products
+  row 0: 2 * 1 = 2
+  row 0: 5 * 0 = 0
+  row 0: -1 * 1.5 = -1.5
+  row 0 sum = 0.5
+  0.5 + 1 = 1.5
+  ReLU(1.5) = 1.5
+matches lesson 3 network output: yes
+multiplications for one input = 6
+Batch of two columns
+X  shape 2x2
+  1  0
+  2  1
+column 0
+  row 0: 1 * 1 = 1
+  row 0: 0 * 2 = 0
+  row 0 sum = 1
+  row 1: 0 * 1 = 0
+  row 1: 1 * 2 = 2
+  row 1 sum = 2
+  row 2: 0.5 * 1 = 0.5
+  row 2: 0.5 * 2 = 1
+  row 2 sum = 1.5
+column 1
+  row 0: 1 * 0 = 0
+  row 0: 0 * 1 = 0
+  row 0 sum = 0
+  row 1: 0 * 0 = 0
+  row 1: 1 * 1 = 1
+  row 1 sum = 1
+  row 2: 0.5 * 0 = 0
+  row 2: 0.5 * 1 = 0.5
+  row 2 sum = 0.5
+z = WX + bias  shape 3x2
+  1  0
+  -1  -2
+  1.5  0.5
+ReLU  shape 3x2
+  1  0
+  0  0
+  1.5  0.5
+multiplications = 3 * 2 * 2 = 12
+Shapes
+  3x2 times 2x1
+  inner 2 matches 2
+  result shape 3x1
+  3x2 times 3x1
+  inner 2 and 3 differ
+  no product
+  3x2 times 2x2
+  inner 2 matches 2
+  result shape 3x2
+XOR forward, matrix form
+hidden W  shape 2x2
+  0.5  0.5
+  -0.5  0.5
+x  shape 2x1
+  1
+  0
+hidden products
+  row 0: 0.5 * 1 = 0.5
+  row 0: 0.5 * 0 = 0
+  row 0 sum = 0.5
+  row 1: -0.5 * 1 = -0.5
+  row 1: 0.5 * 0 = 0
+  row 1 sum = -0.5
+z = Wx + bias
+  0.5 + 0.5 = 1
+  -0.5 + 1 = 0.5
+ReLU
+  ReLU(1) = 1
+  ReLU(0.5) = 0.5
+output products
+  row 0: 0.5 * 1 = 0.5
+  row 0: 0.5 * 0.5 = 0.25
+  row 0 sum = 0.75
+  y = 0.5 + 0.25 + 0 = 0.75
+  prediction - target = 0.75 - 1 = -0.25
+  loss = 0.5 * 0.0625 = 0.03125
+matches lesson 4 forward: yes
+XOR backward, matrix form
+dL/dy  shape 1x1
+  -0.25
+a transpose  shape 1x2
+  1  0.5
+gradient of V = dL/dy times a transpose
+  -0.25 * 1 = -0.25
+  -0.25 * 0.5 = -0.125
+V transpose  shape 2x1
+  0.5
+  0.5
+V transpose times dL/dy
+  0.5 * -0.25 = -0.125
+  0.5 * -0.25 = -0.125
+ReLU slopes  shape 2x1
+  1
+  1
+element-wise with the ReLU slopes
+  -0.125 * 1 = -0.125
+  -0.125 * 1 = -0.125
+x transpose  shape 1x2
+  1  0
+gradient of W = delta times x transpose
+  row 0 col 0: -0.125 * 1 = -0.125
+  row 0 col 1: -0.125 * 0 = 0
+  row 1 col 0: -0.125 * 1 = -0.125
+  row 1 col 1: -0.125 * 0 = 0
+updated hidden W
+  row 0 col 0: 0.5 - (-0.0625) = 0.5625
+  row 0 col 1: 0.5 - (0) = 0.5
+  row 1 col 0: -0.5 - (-0.0625) = -0.4375
+  row 1 col 1: 0.5 - (0) = 0.5
+updated hidden bias
+  0.5 - (-0.0625) = 0.5625
+  1 - (-0.0625) = 1.0625
+updated V
+  0.5 - (-0.125) = 0.625
+  0.5 - (-0.0625) = 0.5625
+updated output bias: 0 - (-0.125) = 0.125
+matches lesson 4 update: yes
+Parameter counts
+  lesson 3 hidden weights = 3 * 2 = 6
+  lesson 3 hidden biases = 3
+  lesson 3 hidden parameters = 9
+  lesson 3 output parameters = 4
+  lesson 3 total = 13
+  XOR parameters = 9
+  4096 * 4096 = 16777216
+  biases = 4096
+  one layer parameters = 16781312
+  multiplications for one input = 16777216
+  64 * 16777216 = 1073741824
+  64 * 4096 = 262144
+  64-layer parameters = 1074003968
+  multiplications for one input through 64 layers = 1073741824
+Growth of a square layer, weights only
+  width 4 weights 16
+  width 16 weights 256
+  width 64 weights 4096
+  width 256 weights 65536
+  width 1024 weights 1048576
+  width 4096 weights 16777216</code></pre>
+
+  <h2>Recap</h2>
+  <div class="recap">
+    <ul>
+      <li>A vector is an ordered list. A matrix is a rectangle. Its shape is rows by columns.</li>
+      <li>The dot product is a neuron's weighted sum. A matrix-vector multiply is one dot product per row, so it is a whole layer.</li>
+      <li>Add the bias vector, then apply ReLU element by element. Lesson 3's hidden outputs are still 1, 0, and 1.5.</li>
+      <li>A batch puts one example in each column. The inner dimensions of a multiply must match.</li>
+      <li>The XOR forward pass is still \(y = 0.75\), and the transposed backward pass still moves \(w_{00}\) from 0.5 to 0.5625.</li>
+      <li>A square layer of width 4096 holds 16777216 weights. Sixty-four of them hold 1073741824 weights.</li>
+    </ul>
+  </div>
+
+  <h2>Practice</h2>
+  <div class="practice">
+    <ol>
+      <li>
+        <p>What is the dot product of the vectors 2, −1 and 3, 4?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(2 \times 3 = 6\). \(-1 \times 4 = -4\). The dot product is \(6 + (-4) = 2\).</p>
+        </details>
+      </li>
+      <li>
+        <p>Multiply \(\begin{bmatrix} 1 &amp; 2 \\ 0 &amp; 4 \end{bmatrix}\) by \(\begin{bmatrix} 3 \\ 1 \end{bmatrix}\). Then add the bias \(\begin{bmatrix} 1 \\ -1 \end{bmatrix}\) and apply ReLU.</p>
+        <details>
+          <summary>Answer</summary>
+          <p>Row 0: \(1 \times 3 + 2 \times 1 = 3 + 2 = 5\).</p>
+          <p>Row 1: \(0 \times 3 + 4 \times 1 = 0 + 4 = 4\).</p>
+          <p>Add the bias: \(5 + 1 = 6\), and \(4 + (-1) = 3\).</p>
+          <p>ReLU(6) = 6. ReLU(3) = 3.</p>
+        </details>
+      </li>
+      <li>
+        <p>What is the result shape of a \(4 \times 2\) matrix times a \(2 \times 3\) matrix? Does a \(4 \times 2\) matrix times a \(4 \times 2\) matrix have a product? How many parameters does a layer with 10 neurons and 10 inputs have?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(4 \times 2\) times \(2 \times 3\) lines up. The result is \(4 \times 3\).</p>
+          <p>\(4 \times 2\) times \(4 \times 2\) does not line up. The inner numbers are 2 and 4.</p>
+          <p>Weights: \(10 \times 10 = 100\). Biases: 10. Parameters: \(100 + 10 = 110\). One input costs 100 multiplications.</p>
+        </details>
+      </li>
+    </ol>
+  </div>
+
+  <div class="notebook">
+    <p><strong>Notebook.</strong> <a href="notebooks/06-matrices.ipynb" download>Download lesson 6</a>. Open it in Visual Studio Code with the Polyglot Notebooks extension and the .NET (C#) kernel. One cell asks you to change the second example in the batch and recompute column 1 before you run it.</p>
+  </div>
+
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="05-language-model.html"><small>Previous</small>A tiny language model</a>
+    <a class="next" href="index.html#later"><small>Next</small>What comes next</a>
+  </nav>
+</main>
+<footer class="site">
+  <p><a href="index.html">All lessons</a> · <a href="glossary.html">Glossary</a> · <a href="../index.html">Site home</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>
