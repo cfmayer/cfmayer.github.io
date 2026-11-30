@@ -1,0 +1,118 @@
+Vocabulary
+  0 the
+  1 cat
+  2 dog
+  3 sat
+One update on input cat, target sat
+  one-hot for cat = 0 1 0 0
+  embedding = 0.3 0.4
+  score the = 0.1 * 0.3 + 0 * 0.4 + 0 = 0.03
+    0.03 + 0 + 0
+  score cat = 0 * 0.3 + 0.1 * 0.4 + 0 = 0.04
+    0 + 0.04 + 0
+  score dog = 0.1 * 0.3 + 0.1 * 0.4 + 0 = 0.07
+    0.03 + 0.04 + 0
+  score sat = 0.2 * 0.3 + 0 * 0.4 + 0.1 = 0.16
+    0.06 + 0 + 0.1
+  softmax
+    max score = 0.16
+    the shifted -0.13  e^shifted 0.878095
+    cat shifted -0.12  e^shifted 0.886920
+    dog shifted -0.09  e^shifted 0.913931
+    sat shifted 0  e^shifted 1.000000
+    sum of e^shifted = 3.678947
+    P(the) = 0.878095 / 3.678947 = 0.238681
+    P(cat) = 0.886920 / 3.678947 = 0.241080
+    P(dog) = 0.913931 / 3.678947 = 0.248422
+    P(sat) = 1.000000 / 3.678947 = 0.271817
+  cross-entropy = -ln(0.271817) = 1.302627
+  slope of score the = 0.238681
+  slope of score cat = 0.241080
+  slope of score dog = 0.248422
+  slope of score sat = -0.728183
+  slope of the cat embedding
+    dim 0  the  0.238681 * 0.100000 = 0.023868
+    dim 0  cat  0.241080 * 0.000000 = 0.000000
+    dim 0  dog  0.248422 * 0.100000 = 0.024842
+    dim 0  sat  -0.728183 * 0.200000 = -0.145637
+    dim 0 sum = -0.096926
+    dim 1  the  0.238681 * 0.000000 = 0.000000
+    dim 1  cat  0.241080 * 0.100000 = 0.024108
+    dim 1  dog  0.248422 * 0.100000 = 0.024842
+    dim 1  sat  -0.728183 * 0.000000 = 0.000000
+    dim 1 sum = 0.048950
+  parameter updates (new = old - learning rate * slope)
+  name  old  slope  change  new
+  E the 0  0.100000  0.000000  0.000000  0.100000
+  E the 1  0.200000  0.000000  0.000000  0.200000
+  E cat 0  0.300000  -0.096926  -0.048463  0.348463
+  E cat 1  0.400000  0.048950  0.024475  0.375525
+  E dog 0  0.500000  0.000000  0.000000  0.500000
+  E dog 1  0.600000  0.000000  0.000000  0.600000
+  E sat 0  0.700000  0.000000  0.000000  0.700000
+  E sat 1  0.800000  0.000000  0.000000  0.800000
+  W the 0  0.100000  0.071604  0.035802  0.064198
+  W the 1  0.000000  0.095472  0.047736  -0.047736
+  b the  0.000000  0.238681  0.119341  -0.119341
+  W cat 0  0.000000  0.072324  0.036162  -0.036162
+  W cat 1  0.100000  0.096432  0.048216  0.051784
+  b cat  0.000000  0.241080  0.120540  -0.120540
+  W dog 0  0.100000  0.074527  0.037263  0.062737
+  W dog 1  0.100000  0.099369  0.049684  0.050316
+  b dog  0.000000  0.248422  0.124211  -0.124211
+  W sat 0  0.200000  -0.218455  -0.109227  0.309227
+  W sat 1  0.000000  -0.291273  -0.145637  0.145637
+  b sat  0.100000  -0.728183  -0.364092  0.464092
+Training
+  learning rate = 0.5
+  epochs = 40
+  epoch 0  average loss 1.355006
+  epoch 1  average loss 0.925629
+  epoch 2  average loss 0.499469
+  epoch 3  average loss 0.420017
+  epoch 4  average loss 0.395651
+  epoch 5  average loss 0.377834
+  epoch 10  average loss 0.335829
+  epoch 15  average loss 0.321473
+  epoch 20  average loss 0.314429
+  epoch 25  average loss 0.310212
+  epoch 30  average loss 0.307361
+  epoch 35  average loss 0.305272
+  epoch 39  average loss 0.303950
+Embedding of sat before training: 0.700000 0.800000
+Embedding of sat after training:  0.700000 0.800000
+Final embeddings
+  the  -0.538417 -0.157513
+  cat  1.878487 0.879570
+  dog  1.507354 0.977537
+  sat  0.700000 0.800000
+Final output weights and bias
+  the  0.588787 -0.202530  bias -2.074933
+  cat  -1.419744 -0.354464  bias 1.521084
+  dog  -1.855837 -0.480370  bias 0.703611
+  sat  3.086793 1.237364  bias -0.049762
+Probabilities after training
+  after the
+  the  0.005702
+  cat  0.627760
+  dog  0.357565
+  sat  0.008973
+  after cat
+  the  0.000341
+  cat  0.000250
+  dog  0.000043
+  sat  0.999366
+  after dog
+  the  0.000746
+  cat  0.001136
+  dog  0.000230
+  sat  0.997888
+  after sat
+  the  0.006710
+  cat  0.053098
+  dog  0.015622
+  sat  0.924570
+Generated text, starting from the
+  after the choose cat with probability 0.627760
+  after cat choose sat with probability 0.999366
+  sentence: the cat sat

@@ -1,0 +1,27 @@
+Neuron A (ReLU stays on)
+  inputs 2 and 1, weights 0.5 and -0.4, bias 0.3
+  2 * 0.5 = 1
+  1 * -0.4 = -0.4
+  sum of products = 0.6
+  z = 0.6 + 0.3 = 0.9
+  ReLU(0.9) = 0.9
+Neuron B (ReLU turns off)
+  inputs 1 and 2, weights 0.5 and -1, bias 0.5
+  1 * 0.5 = 0.5
+  2 * -1 = -2
+  sum of products = -1.5
+  z = -1.5 + 0.5 = -1
+  ReLU(-1) = 0
+Sigmoid
+  z = 0
+    e^(-z) = 1.000000
+    1 + e^(-z) = 2.000000
+    sigmoid(z) = 0.500000
+  z = 1
+    e^(-z) = 0.367879
+    1 + e^(-z) = 1.367879
+    sigmoid(z) = 0.731059
+  z = -1
+    e^(-z) = 2.718282
+    1 + e^(-z) = 3.718282
+    sigmoid(z) = 0.268941

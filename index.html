@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chris Mayer</title>
+<meta name="description" content="Notes and courses by Chris Mayer.">
+<style>
+  :root { --ink:#241f1a; --muted:#5c564e; --navy:#264653; --teal:#1f7a6e; --accent:#c4533a; --bg:#fbfaf7; --card:#fff; --line:#e4dfd4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#f4efe8; --muted:#c4bbb0; --navy:#f0d7b0; --teal:#8fd0c6; --accent:#f0a090; --bg:#1c1917; --card:#262220; --line:#3c3733; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Georgia, "Iowan Old Style", Palatino, serif; font-size: 1.125rem; line-height: 1.6; }
+  main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.2rem 4rem; }
+  h1 { font-family: system-ui, sans-serif; color: var(--navy); font-size: 2.2rem; letter-spacing: -0.02em; margin-bottom: 0.2em; }
+  .kicker { font-family: system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-size: 0.78rem; }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin: 0.8rem 0; }
+  a.card:hover { border-color: var(--teal); }
+  a.card h2 { font-family: system-ui, sans-serif; color: var(--navy); font-size: 1.25rem; margin: 0 0 0.3em; }
+  a.card p { margin: 0; }
+  .meta { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Notes</p>
+  <h1>Chris Mayer</h1>
+  <p>Two guides you can read in a browser. Each one starts from plain language and builds the idea in small steps.</p>
+  <a class="card" href="llm-curriculum/">
+    <p class="meta">Course</p>
+    <h2>How language models learn</h2>
+    <p>A beginner course on training, from a first C# program to a tiny language model, and a map of how weights get changed later.</p>
+  </a>
+  <a class="card" href="lattice-explainer/">
+    <p class="meta">Guide</p>
+    <h2>The building blocks of lattice cryptography</h2>
+    <p>Quasi-polynomial growth, quantum algorithms, integral lattices, module lattices, small rank, and power-of-two cyclotomic rings.</p>
+  </a>
+</main>
+</body>
+</html>

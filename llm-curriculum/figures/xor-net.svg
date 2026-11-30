@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 280" role="img">
+<title>The XOR network. Two hidden neurons use ReLU. The output neuron passes its weighted sum through unchanged.</title>
+<rect width="560" height="280" fill="#fffdf8"/>
+
+<defs>
+  <marker id="arr3" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 Z" fill="#264653"/>
+  </marker>
+</defs>
+<text x="30" y="90" font-size="18" font-family="sans-serif" fill="#264653">x1</text>
+<text x="30" y="210" font-size="18" font-family="sans-serif" fill="#264653">x2</text>
+<circle cx="180" cy="80" r="32" fill="#e7f4f1" stroke="#1f7a6e" stroke-width="2"/>
+<circle cx="180" cy="210" r="32" fill="#e7f4f1" stroke="#1f7a6e" stroke-width="2"/>
+<text x="180" y="76" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#264653">hidden 0</text>
+<text x="180" y="94" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#1f7a6e">ReLU</text>
+<text x="180" y="206" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#264653">hidden 1</text>
+<text x="180" y="224" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#1f7a6e">ReLU</text>
+<circle cx="360" cy="145" r="36" fill="#fff" stroke="#264653" stroke-width="2"/>
+<text x="360" y="142" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#264653">output</text>
+<text x="360" y="160" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#5c6b73">identity</text>
+<g stroke="#264653" stroke-width="1.6" fill="none">
+  <path d="M60 82 H 148" marker-end="url(#arr3)"/>
+  <path d="M60 202 C 100 202, 120 90, 148 90" marker-end="url(#arr3)"/>
+  <path d="M60 82 C 100 82, 120 200, 148 200" marker-end="url(#arr3)"/>
+  <path d="M60 202 H 148" marker-end="url(#arr3)"/>
+  <path d="M212 80 C 270 80, 290 140, 324 140" marker-end="url(#arr3)"/>
+  <path d="M212 210 C 270 210, 290 160, 324 160" marker-end="url(#arr3)"/>
+</g>
+<text x="400" y="150" font-size="18" font-family="sans-serif" fill="#264653">prediction</text>
+
+</svg>

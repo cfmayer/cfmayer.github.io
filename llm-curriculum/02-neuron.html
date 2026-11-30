@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2: One neuron · How language models learn</title>
+<meta name="description" content="Inputs, weights, bias, weighted sum, ReLU, and sigmoid, with every arithmetic step.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Lesson 2</p>
+  <h1>One neuron</h1>
+  <p class="lede">A neuron is a small function with a fixed shape. You choose its numbers. Those numbers are the weights you will later train.</p>
+  <nav class="crumbs" aria-label="Lessons">
+    <a href="00-programs.html">0</a>
+    <a href="01-arithmetic.html">1</a>
+    <a href="02-neuron.html" aria-current="page">2</a>
+    <a href="03-layers.html">3</a>
+    <a href="04-xor.html">4</a>
+    <a href="05-language-model.html">5</a>
+  </nav>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="01-arithmetic.html"><small>Previous</small>Numbers and names</a>
+    <a class="next" href="03-layers.html"><small>Next</small>Neurons together</a>
+  </nav>
+
+  <h2 id="neuron">The pieces</h2>
+  <p class="def" id="input"><strong>Input.</strong> An input is a number that goes into the neuron. We will use two inputs, called \(x_1\) and \(x_2\).</p>
+  <p class="def" id="weight"><strong>Weight.</strong> A weight is a number that says how much an input matters. The neuron multiplies the input by its weight. Input \(x_1\) has weight \(w_1\). Input \(x_2\) has weight \(w_2\).</p>
+  <p class="def" id="bias"><strong>Bias.</strong> The bias is one more number, added after the products. It shifts the result up or down even when every input is 0. We will call it \(b\).</p>
+  <p class="def" id="parameter"><strong>Parameter.</strong> A parameter is a number the training process is allowed to change. The weights and the bias are parameters. The inputs are not. The inputs come from the example.</p>
+
+  <h2 id="weighted-sum">The weighted sum</h2>
+  <p class="def"><strong>Weighted sum.</strong> Multiply each input by its weight, then add those products. That sum is the weighted sum.</p>
+  <p class="def"><strong>Pre-activation.</strong> Add the bias to the weighted sum. The result is the pre-activation. We will call it \(z\).</p>
+  <p>In symbols, after you have seen the arithmetic:</p>
+  \[
+  z = x_1 w_1 + x_2 w_2 + b
+  \]
+
+  <h3>Neuron A, step by step</h3>
+  <p>Inputs: \(x_1 = 2\), \(x_2 = 1\). Weights: \(w_1 = 0.5\), \(w_2 = -0.4\). Bias: \(b = 0.3\).</p>
+  <ol>
+    <li>\(2 \times 0.5 = 1\).</li>
+    <li>\(1 \times -0.4 = -0.4\).</li>
+    <li>Weighted sum: \(1 + (-0.4) = 0.6\).</li>
+    <li>Pre-activation: \(z = 0.6 + 0.3 = 0.9\).</li>
+  </ol>
+  <figure class="fig">
+    <img src="figures/neuron.svg" alt="Diagram of neuron A. x1 equals 2 and is multiplied by 0.5. x2 equals 1 and is multiplied by −0.4. The sum plus bias 0.3 is z = 0.9, and ReLU leaves it as 0.9.">
+    <figcaption>Neuron A. The bias is drawn inside the sum, because it is added there.</figcaption>
+  </figure>
+
+  <h2 id="activation">Activation</h2>
+  <p class="def" id="relu"><strong>Activation function.</strong> An activation function is a rule that turns \(z\) into the neuron's output. The output is what the next neuron will see, or what we read as the answer.</p>
+  <p class="def"><strong>ReLU.</strong> ReLU returns \(z\) when \(z\) is positive. ReLU returns 0 when \(z\) is negative or zero. The name is short for rectified linear unit. "Rectified" means the negative part is cut off.</p>
+  \[
+  \mathrm{ReLU}(z) = \begin{cases} z &amp; \text{if } z &gt; 0 \\ 0 &amp; \text{if } z \le 0 \end{cases}
+  \]
+  <p>For neuron A, \(z = 0.9\), which is positive, so the output is 0.9.</p>
+  <figure class="fig">
+    <img src="figures/relu.svg" alt="Graph of ReLU. The line sits on zero to the left of the origin, then rises one-for-one. A coral dot marks z = 0.9, output 0.9, and another marks z = −1, output 0.">
+    <figcaption>ReLU. Left of zero, the output is 0. Right of zero, the output equals \(z\).</figcaption>
+  </figure>
+
+  <h3>Neuron B, where ReLU turns off</h3>
+  <p>Inputs: \(x_1 = 1\), \(x_2 = 2\). Weights: \(w_1 = 0.5\), \(w_2 = -1\). Bias: \(b = 0.5\).</p>
+  <ol>
+    <li>\(1 \times 0.5 = 0.5\).</li>
+    <li>\(2 \times -1 = -2\).</li>
+    <li>Weighted sum: \(0.5 + (-2) = -1.5\).</li>
+    <li>Pre-activation: \(z = -1.5 + 0.5 = -1\).</li>
+    <li>ReLU of −1 is 0, because \(z\) is negative.</li>
+  </ol>
+  <p>The neuron's output is 0. Whatever is connected to it next will receive a zero from this wire. A large weight later cannot revive a zero input: weight times 0 is 0. You will see that happen in the next lesson.</p>
+
+  <h2 id="sigmoid">A second activation: sigmoid</h2>
+  <p class="def"><strong>Sigmoid.</strong> Sigmoid squashes any number into a value between 0 and 1.</p>
+  \[
+  \mathrm{sigmoid}(z) = \frac{1}{1 + e^{-z}}
+  \]
+  <p>\(e\) is a fixed number, about 2.718281828. \(e^{-z}\) means "\(e\) raised to the power \(-z\)". When \(z\) is 0, the power is 0, and any nonzero number to the power 0 is 1.</p>
+  <h3>\(z = 0\)</h3>
+  <ol>
+    <li>\(e^{0} = 1\).</li>
+    <li>\(1 + 1 = 2\).</li>
+    <li>\(1 / 2 = 0.5\).</li>
+  </ol>
+  <p>Sigmoid of 0 is exactly 0.5.</p>
+  <h3>\(z = 1\)</h3>
+  <ol>
+    <li>\(e^{-1} = 0.367879\), printed to six decimals. A calculator gives the same six digits.</li>
+    <li>\(1 + 0.367879 = 1.367879\).</li>
+    <li>\(1 / 1.367879 = 0.731059\).</li>
+  </ol>
+  <h3>\(z = -1\)</h3>
+  <ol>
+    <li>\(e^{-(-1)} = e^{1} = 2.718282\).</li>
+    <li>\(1 + 2.718282 = 3.718282\).</li>
+    <li>\(1 / 3.718282 = 0.268941\).</li>
+  </ol>
+  <p>Notice the pair: sigmoid(1) is about 0.731, and sigmoid(−1) is about 0.269. They add to 1. The curve is steepest at 0 and flattens as \(z\) grows.</p>
+  <figure class="fig">
+    <img src="figures/sigmoid.svg" alt="Graph of the sigmoid curve from z = −4 to 4, passing through about 0.269 at z = −1, 0.5 at z = 0, and 0.731 at z = 1.">
+    <figcaption>Sigmoid. Every output sits between 0 and 1. The three coral dots are the values we just computed.</figcaption>
+  </figure>
+  <p class="def" id="identity"><strong>Identity activation.</strong> The identity activation returns \(z\) unchanged. The output is the pre-activation. We will use it in lesson 4 on the output neuron, because it keeps the slopes short. ReLU will stay on the neurons in the middle.</p>
+
+  <h2 id="forward">The forward pass</h2>
+  <p class="def"><strong>Forward pass.</strong> A forward pass computes the output from the inputs, going forward through the arithmetic. No parameter is changed. Lessons 4 and 5 are where parameters start to move. This lesson only computes.</p>
+
+  <h2>The program</h2>
+  <p>Run it from <code>llm-curriculum/code/lesson-02</code> with <code>dotnet run</code>. The helper <code>F</code> prints a double without a long tail of zeros. <code>F6</code> prints six digits after the decimal point. The program joins text with <code>+</code>, which you already saw.</p>
+  <p class="label">Program</p>
+  <pre><code>// Lesson 2. One neuron: weighted sum, ReLU, and sigmoid.
+// Run from this folder: dotnet run
+
+using System.Globalization;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+string F(double x) =&gt; x.ToString(&quot;0.######&quot;, CultureInfo.InvariantCulture);
+string F6(double x) =&gt; x.ToString(&quot;0.000000&quot;, CultureInfo.InvariantCulture);
+
+double Relu(double z) =&gt; z &gt; 0 ? z : 0;
+
+void Forward(string name, double x1, double x2, double w1, double w2, double bias)
+{
+    double product1 = x1 * w1;
+    double product2 = x2 * w2;
+    double productSum = product1 + product2;
+    double z = productSum + bias;
+    double output = Relu(z);
+
+    Console.WriteLine(name);
+    Console.WriteLine(&quot;  &quot; + F(x1) + &quot; * &quot; + F(w1) + &quot; = &quot; + F(product1));
+    Console.WriteLine(&quot;  &quot; + F(x2) + &quot; * &quot; + F(w2) + &quot; = &quot; + F(product2));
+    Console.WriteLine(&quot;  sum of products = &quot; + F(productSum));
+    Console.WriteLine(&quot;  z = &quot; + F(productSum) + &quot; + &quot; + F(bias) + &quot; = &quot; + F(z));
+    Console.WriteLine(&quot;  ReLU(&quot; + F(z) + &quot;) = &quot; + F(output));
+}
+
+Console.WriteLine(&quot;Neuron A (ReLU stays on)&quot;);
+Forward(&quot;  inputs 2 and 1, weights 0.5 and -0.4, bias 0.3&quot;, 2, 1, 0.5, -0.4, 0.3);
+
+Console.WriteLine(&quot;Neuron B (ReLU turns off)&quot;);
+Forward(&quot;  inputs 1 and 2, weights 0.5 and -1, bias 0.5&quot;, 1, 2, 0.5, -1, 0.5);
+
+Console.WriteLine(&quot;Sigmoid&quot;);
+double[] samples = [0, 1, -1];
+foreach (double z in samples)
+{
+    double e = Math.Exp(-z);
+    double y = 1.0 / (1.0 + e);
+    Console.WriteLine(&quot;  z = &quot; + F(z));
+    Console.WriteLine(&quot;    e^(-z) = &quot; + F6(e));
+    Console.WriteLine(&quot;    1 + e^(-z) = &quot; + F6(1.0 + e));
+    Console.WriteLine(&quot;    sigmoid(z) = &quot; + F6(y));
+}</code></pre>
+  <p class="label">Expected output</p>
+  <pre class="out"><code>Neuron A (ReLU stays on)
+  inputs 2 and 1, weights 0.5 and -0.4, bias 0.3
+  2 * 0.5 = 1
+  1 * -0.4 = -0.4
+  sum of products = 0.6
+  z = 0.6 + 0.3 = 0.9
+  ReLU(0.9) = 0.9
+Neuron B (ReLU turns off)
+  inputs 1 and 2, weights 0.5 and -1, bias 0.5
+  1 * 0.5 = 0.5
+  2 * -1 = -2
+  sum of products = -1.5
+  z = -1.5 + 0.5 = -1
+  ReLU(-1) = 0
+Sigmoid
+  z = 0
+    e^(-z) = 1.000000
+    1 + e^(-z) = 2.000000
+    sigmoid(z) = 0.500000
+  z = 1
+    e^(-z) = 0.367879
+    1 + e^(-z) = 1.367879
+    sigmoid(z) = 0.731059
+  z = -1
+    e^(-z) = 2.718282
+    1 + e^(-z) = 3.718282
+    sigmoid(z) = 0.268941</code></pre>
+
+  <h2>Recap</h2>
+  <div class="recap">
+    <ul>
+      <li>A neuron multiplies each input by a weight, adds the bias, and applies an activation.</li>
+      <li>\(z = x_1 w_1 + x_2 w_2 + b\) is the pre-activation.</li>
+      <li>ReLU keeps positive \(z\) and turns negative \(z\) into 0.</li>
+      <li>Sigmoid squashes \(z\) into a number between 0 and 1. Sigmoid of 0 is 0.5.</li>
+      <li>A forward pass only computes. It does not change weights.</li>
+    </ul>
+  </div>
+
+  <h2>Practice</h2>
+  <div class="practice">
+    <ol>
+      <li>
+        <p>Inputs 1 and 0. Weights 2 and 5. Bias −0.5. What is the ReLU output?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(1 \times 2 = 2\). \(0 \times 5 = 0\). Weighted sum \(2 + 0 = 2\). \(z = 2 + (-0.5) = 1.5\). ReLU(1.5) = 1.5.</p>
+          <p>The second weight never gets a chance to matter, because its input is 0.</p>
+        </details>
+      </li>
+      <li>
+        <p>What is ReLU(−4)? What is ReLU(4)?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>ReLU(−4) = 0. ReLU(4) = 4.</p>
+        </details>
+      </li>
+      <li>
+        <p>Why is sigmoid(0) equal to 0.5? Compute it.</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(e^{0} = 1\). Then \(1 / (1 + 1) = 1/2 = 0.5\).</p>
+        </details>
+      </li>
+    </ol>
+  </div>
+
+  <div class="notebook">
+    <p><strong>Notebook.</strong> <a href="notebooks/02-neuron.ipynb" download>Download lesson 2</a>. Open it in Visual Studio Code with the Polyglot Notebooks extension and the .NET (C#) kernel. One cell asks you to change the bias of neuron B and see whether ReLU stays off.</p>
+  </div>
+
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="01-arithmetic.html"><small>Previous</small>Numbers and names</a>
+    <a class="next" href="03-layers.html"><small>Next</small>Neurons together</a>
+  </nav>
+</main>
+<footer class="site">
+  <p><a href="index.html">All lessons</a> · <a href="glossary.html">Glossary</a> · <a href="../index.html">Site home</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>
