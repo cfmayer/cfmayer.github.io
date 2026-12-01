@@ -1,4 +1,4 @@
-// Lesson 5. A tiny next-token model with four words.
+// Lesson 5. Next-token model. Softmax gradient is p - y.
 // Run from this folder: dotnet run
 // Optional picture data: dotnet run -- --dump dump.txt
 
@@ -162,7 +162,33 @@ var dScore = new double[Vocab];
 for (int token = 0; token < Vocab; token++)
 {
     dScore[token] = probs[token] - (token == wanted ? 1 : 0);
+    double oneHot = token == wanted ? 1 : 0;
     Console.WriteLine("  slope of score " + words[token] + " = " + F6(dScore[token]));
+    Console.WriteLine("    p - y = " + F6(probs[token]) + " - " + F(oneHot) + " = " + F6(probs[token] - oneHot));
+}
+
+bool gradMatch = true;
+for (int token = 0; token < Vocab; token++)
+{
+    double oneHot = token == wanted ? 1 : 0;
+    if (dScore[token] != probs[token] - oneHot) gradMatch = false;
+}
+Console.WriteLine("  slopes equal p - y: " + (gradMatch ? "yes" : "no"));
+
+double beta = 2;
+var cooled = new double[Vocab];
+for (int token = 0; token < Vocab; token++) cooled[token] = scores[token] / beta;
+double[] coolProbs = Softmax(cooled, out _, out double[] coolShift, out double[] coolExp, out double coolSum);
+Console.WriteLine("Softmax with temperature beta = 2");
+Console.WriteLine("  scores divided by beta");
+for (int token = 0; token < Vocab; token++)
+{
+    Console.WriteLine("  " + words[token] + "  " + F(scores[token]) + " / " + F(beta) + " = " + F(cooled[token]));
+}
+Console.WriteLine("  probabilities");
+for (int token = 0; token < Vocab; token++)
+{
+    Console.WriteLine("  " + words[token] + "  " + F6(coolProbs[token]));
 }
 
 Console.WriteLine("  slope of the cat embedding");

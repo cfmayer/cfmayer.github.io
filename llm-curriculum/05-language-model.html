@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 5: A tiny language model · How language models learn</title>
-<meta name="description" content="Tokens, one-hot vectors, embeddings, softmax, and cross-entropy, then one hand-worked training step and a C# model that writes the cat sat.">
+<meta name="description" content="Next-token prediction: embeddings, softmax, the cross-entropy gradient p − y, and a four-word model.">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
@@ -15,6 +15,7 @@
     <a class="brand" href="index.html">How language models learn</a>
     <nav class="links" aria-label="Course">
       <a href="index.html">Lessons</a>
+      <a href="notation.html">Notation</a>
       <a href="glossary.html">Glossary</a>
       <button type="button" id="theme">Theme</button>
     </nav>
@@ -23,54 +24,28 @@
 <main id="content">
   <p class="kicker">Lesson 5</p>
   <h1>A tiny language model</h1>
-  <p class="lede">A language model guesses the next token. This one knows four words. Every weight fits on one page, and you can update them by hand.</p>
+  <p class="lede">A language model is a conditional distribution over the next token. Training maximizes the likelihood of the observed next token, which is the same as minimizing cross-entropy. With a four-word vocabulary every parameter is visible.</p>
   <nav class="crumbs" aria-label="Lessons">
-    <a href="00-programs.html">0</a>
-    <a href="01-arithmetic.html">1</a>
-    <a href="02-neuron.html">2</a>
-    <a href="03-layers.html">3</a>
-    <a href="04-xor.html">4</a>
+    <a href="01-neuron.html">1</a>
+    <a href="02-layers.html">2</a>
+    <a href="03-matrices.html">3</a>
+    <a href="04-backprop.html">4</a>
     <a href="05-language-model.html" aria-current="page">5</a>
-    <a href="06-matrices.html">6</a>
   </nav>
   <nav class="pager" aria-label="Nearby lessons">
-    <a href="04-xor.html"><small>Previous</small>Learning XOR</a>
-    <a class="next" href="06-matrices.html"><small>Next</small>Matrices and layers</a>
+    <a href="04-backprop.html"><small>Previous</small>Backpropagation</a>
+    <a class="next" href="index.html#later"><small>Next</small>What comes next</a>
   </nav>
 
-  <h2 id="model">Guessing the next word</h2>
-  <p class="def" id="token"><strong>Token.</strong> A token is one item from the list of things the model knows. In this lesson, each token is a whole word.</p>
-  <p class="def"><strong>Vocabulary.</strong> The vocabulary is the full list of tokens. Ours has four words.</p>
-  <div class="scroll">
-    <table>
-      <thead><tr><th>Index</th><th>Word</th></tr></thead>
-      <tbody>
-        <tr><td>0</td><td>the</td></tr>
-        <tr><td>1</td><td>cat</td></tr>
-        <tr><td>2</td><td>dog</td></tr>
-        <tr><td>3</td><td>sat</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="def"><strong>Language model.</strong> A language model, given the tokens so far, gives a probability for each possible next token.</p>
-  <p class="def"><strong>Next-token prediction.</strong> Next-token prediction is the training task: look at one token, and learn to guess the token that follows it.</p>
-  <p class="def"><strong>Probability.</strong> A probability is a number from 0 to 1. Across all next tokens, the probabilities add up to 1.</p>
-  <p>The training sentences are three copies of "the cat sat" and one copy of "the dog sat". From them we get eight pairs:</p>
-  <ul>
-    <li>the → cat, three times</li>
-    <li>cat → sat, three times</li>
-    <li>the → dog, once</li>
-    <li>dog → sat, once</li>
-  </ul>
-  <p>"the" is followed by cat most of the time, and by dog once. "cat" and "dog" are always followed by sat. That is the whole language.</p>
+  <h2>Data</h2>
+  <p>Vocabulary index: the = 0, cat = 1, dog = 2, sat = 3. The corpus is three copies of “the cat sat” and one copy of “the dog sat”. Consecutive tokens give eight training pairs: the→cat three times, cat→sat three times, the→dog once, dog→sat once.</p>
+  <p>The conditional distribution of the next token is not deterministic after “the”. A model that puts probability 1 on a single continuation is wrong on the other continuation. The mean loss therefore has a floor above 0. That mean is <abbr title="mu, MYOO, the mean loss">μ</abbr> <strong>mu</strong> (MYOO).</p>
 
-  <h2 id="one-hot">A one-hot vector picks a row</h2>
-  <p class="def"><strong>One-hot vector.</strong> A one-hot vector is a list that is 0 in every slot except one slot, which is 1. The 1 marks the chosen token.</p>
-  <p>Cat is index 1, so its one-hot vector is 0, 1, 0, 0.</p>
-  <p class="def" id="embedding"><strong>Embedding.</strong> An embedding is a short list of numbers that stands for a token. Each word has two numbers. The four rows are the embedding matrix. A matrix is a rectangle of numbers. <a href="06-matrices.html">Lesson 6</a> builds layers out of those rectangles. You only need the rectangle here.</p>
+  <h2>Embedding</h2>
+  <p>A one-hot vector \(\mathbf{e}_i\) selects a row of the embedding matrix \(\mathbf{E} \in \mathbb{R}^{4 \times 2}\). The selected row is \(\mathbf{h} = \mathbf{E}^\top \mathbf{e}_i\) if rows are stored as we store them below, i.e. \(\mathbf{h}\) is row \(i\). Initial rows:</p>
   <div class="scroll">
     <table>
-      <thead><tr><th>Word</th><th>Number 0</th><th>Number 1</th></tr></thead>
+      <thead><tr><th>Token</th><th>\(h_0\)</th><th>\(h_1\)</th></tr></thead>
       <tbody>
         <tr><td>the</td><td>0.1</td><td>0.2</td></tr>
         <tr><td>cat</td><td>0.3</td><td>0.4</td></tr>
@@ -79,22 +54,13 @@
       </tbody>
     </table>
   </div>
-  <p>Multiply the one-hot vector by each column, which means: scale each row by the matching one-hot entry, then add the rows.</p>
-  <ol>
-    <li>\(0 \times (0.1,\ 0.2) = (0,\ 0)\).</li>
-    <li>\(1 \times (0.3,\ 0.4) = (0.3,\ 0.4)\).</li>
-    <li>\(0 \times (0.5,\ 0.6) = (0,\ 0)\).</li>
-    <li>\(0 \times (0.7,\ 0.8) = (0,\ 0)\).</li>
-    <li>Add them: \((0.3,\ 0.4)\).</li>
-  </ol>
-  <p>The zeros wipe out every row except cat. A one-hot vector simply copies one row. That row is the embedding of the input token. Call it \(h = (0.3,\ 0.4)\).</p>
+  <p>Input cat, so \(\mathbf{e} = (0,1,0,0)\) and \(\mathbf{h} = (0.3, 0.4)\). Every other row is multiplied by 0. Those rows have gradient 0 on this example.</p>
 
-  <h2 id="logit">Scores, also called logits</h2>
-  <p class="def"><strong>Logit.</strong> A logit is a score, before it becomes a probability. A bigger logit means a bigger probability. The logit itself may be any number, including a negative one. It is not yet a probability.</p>
-  <p>There is one score per vocabulary word. Each score is a weighted sum, the same pattern as a neuron with the identity activation. The output weights start as:</p>
+  <h2>Logits</h2>
+  <p>Scores, or logits, are an affine map \(\mathbf{z} = \mathbf{W}\mathbf{h} + \mathbf{b}\) with \(\mathbf{W} \in \mathbb{R}^{4 \times 2}\). Initial rows of \(\mathbf{W}\) and biases:</p>
   <div class="scroll">
     <table>
-      <thead><tr><th>Score for</th><th>Weight on \(h_0\)</th><th>Weight on \(h_1\)</th><th>Bias</th></tr></thead>
+      <thead><tr><th>Token</th><th>\(W_{k0}\)</th><th>\(W_{k1}\)</th><th>\(b_k\)</th></tr></thead>
       <tbody>
         <tr><td>the</td><td>0.1</td><td>0</td><td>0</td></tr>
         <tr><td>cat</td><td>0</td><td>0.1</td><td>0</td></tr>
@@ -103,153 +69,121 @@
       </tbody>
     </table>
   </div>
-  <p>With \(h = (0.3,\ 0.4)\):</p>
   <ol>
     <li>the: \(0.1 \times 0.3 + 0 \times 0.4 + 0 = 0.03\).</li>
-    <li>cat: \(0 \times 0.3 + 0.1 \times 0.4 + 0 = 0.04\).</li>
-    <li>dog: \(0.1 \times 0.3 + 0.1 \times 0.4 + 0 = 0.03 + 0.04 = 0.07\).</li>
-    <li>sat: \(0.2 \times 0.3 + 0 \times 0.4 + 0.1 = 0.06 + 0.1 = 0.16\).</li>
+    <li>cat: \(0 \times 0.3 + 0.1 \times 0.4 = 0.04\).</li>
+    <li>dog: \(0.1 \times 0.3 + 0.1 \times 0.4 = 0.03 + 0.04 = 0.07\).</li>
+    <li>sat: \(0.2 \times 0.3 + 0.1 = 0.06 + 0.1 = 0.16\).</li>
   </ol>
-  <p>Sat has the largest score. It is only a little larger. Softmax will turn that small lead into a small lead in probability.</p>
+  <figure class="fig">
+    <img src="figures/lm-flow.svg" alt="Flow from the token cat through a one-hot vector, embedding (0.3, 0.4), scores, and softmax.">
+    <figcaption>One forward pass for the token cat.</figcaption>
+  </figure>
 
   <h2 id="softmax">Softmax</h2>
-  <p class="def"><strong>Softmax.</strong> Softmax turns a list of scores into probabilities. Exponentiate each score, then divide by the sum. The results are positive, and they add up to 1.</p>
-  <p>Exponentiate means "raise \(e\) to that power." \(e\) is the same special number as in sigmoid, about 2.71828. If the scores are large, \(e\) to that power can overflow a computer. The fix is to subtract the biggest score from every score first. The probabilities stay the same, because you have factored the same multiplier out of every term. Our biggest score is 0.16.</p>
-  <ol>
-    <li>\(0.03 - 0.16 = -0.13\).</li>
-    <li>\(0.04 - 0.16 = -0.12\).</li>
-    <li>\(0.07 - 0.16 = -0.09\).</li>
-    <li>\(0.16 - 0.16 = 0\).</li>
-  </ol>
-  <p>Now raise \(e\) to each power. These values are printed to six decimals, and they match a calculator:</p>
-  <ol>
-    <li>\(e^{-0.13} = 0.878095\).</li>
-    <li>\(e^{-0.12} = 0.886920\).</li>
-    <li>\(e^{-0.09} = 0.913931\).</li>
-    <li>\(e^{0} = 1\).</li>
-  </ol>
-  <p>Add the printed values: \(0.878095 + 0.886920 + 0.913931 + 1 = 3.678946\). The program adds the unrounded powers and prints 3.678947. The last digit differs by one millionth. Use the program's sum, 3.678947, for the divisions. Each division then matches the printed probability exactly.</p>
-  <ol>
-    <li>\(P(\text{the}) = 0.878095 / 3.678947 = 0.238681\).</li>
-    <li>\(P(\text{cat}) = 0.886920 / 3.678947 = 0.241080\).</li>
-    <li>\(P(\text{dog}) = 0.913931 / 3.678947 = 0.248422\).</li>
-    <li>\(P(\text{sat}) = 1 / 3.678947 = 0.271817\).</li>
-  </ol>
-  <p>Check the sum: \(0.238681 + 0.241080 + 0.248422 + 0.271817 = 1.000000\).</p>
-  <figure class="fig">
-    <img src="figures/lm-flow.svg" alt="A vertical flow: token cat, one-hot 0, 1, 0, 0, embedding 0.3, 0.4, scores 0.03, 0.04, 0.07, 0.16, and softmax probabilities about 0.239, 0.241, 0.248, 0.272.">
-    <figcaption>One forward pass, from the token cat to four probabilities.</figcaption>
-  </figure>
-  <figure class="fig">
-    <img src="figures/softmax-before.svg" alt="Bar chart of four probabilities before training, after the token cat. The bars are nearly equal: about 0.24, 0.24, 0.25, and 0.27, with sat slightly tallest.">
-    <figcaption>Before training, the model is almost guessing evenly. Sat is only a little ahead.</figcaption>
-  </figure>
-
-  <h2 id="cross-entropy">Cross-entropy</h2>
-  <p class="def"><strong>Cross-entropy.</strong> Cross-entropy is the loss we use for probabilities. If the correct token has probability \(p\), the loss is \(-\ln p\).</p>
-  <p>\(\ln\) is the natural logarithm. It undoes \(e\). If \(e^{a} = p\), then \(\ln p = a\). A probability near 1 has a logarithm near 0, so the loss is near 0. A tiny probability has a large negative logarithm, so \(-\ln p\) is large. Being confidently wrong is expensive.</p>
-  <p>The target is sat, and \(P(\text{sat})\) prints as 0.271817. A calculator gives \(-\ln(0.271817) = 1.302626\). The program keeps more digits of the probability and prints the loss as 1.302627. We will follow the program. The two numbers agree until the last digit.</p>
-  <p>For a sense of scale: four equal probabilities would be 0.25 each, and \(-\ln(0.25) = \ln 4 = 1.386294\). Our loss, 1.302627, is a little better than a pure guess, because sat was slightly ahead.</p>
-
-  <h2>The slope of each score</h2>
-  <p>Softmax and cross-entropy have a slope that collapses to a simple form. For each score, the slope is the probability. For the correct token, subtract 1.</p>
-  <ol>
-    <li>the: \(0.238681\).</li>
-    <li>cat: \(0.241080\).</li>
-    <li>dog: \(0.248422\).</li>
-    <li>sat: \(0.271817 - 1 = -0.728183\).</li>
-  </ol>
-  <p>The correct token's slope is negative, so gradient descent will raise sat's score. The other slopes are positive, so those scores will fall. The four slopes add to zero: \(0.238681 + 0.241080 + 0.248422 - 0.728183 = 0\). That matches the idea that probabilities already sum to 1, and we subtracted 1 once.</p>
-
-  <h2>The slope of the embedding</h2>
-  <p>The cat embedding is the hidden vector \(h\). It affects every score. The chain rule adds a term for each score: slope of the score, times the output weight that multiplies this embedding number.</p>
-  <p>For the first embedding number, the four products are:</p>
-  <ol>
-    <li>the: \(0.238681 \times 0.100000 = 0.023868\).</li>
-    <li>cat: \(0.241080 \times 0.000000 = 0\).</li>
-    <li>dog: \(0.248422 \times 0.100000 = 0.024842\).</li>
-    <li>sat: \(-0.728183 \times 0.200000 = -0.145637\).</li>
-  </ol>
-  <p>Add the printed products: \(0.023868 + 0.024842 - 0.145637 = -0.096927\). The program adds the unrounded products and prints \(-0.096926\). Follow the program's sum.</p>
-  <p>The second embedding number's slope is 0.048950, from the same kind of sum in the program output.</p>
-
-  <h2>One full update</h2>
-  <p>The learning rate is 0.5. The rule is the same as in lesson 4: new = old − (learning rate × slope).</p>
-  <p>Cat's first embedding number:</p>
-  <ol>
-    <li>Change: \(0.5 \times -0.096926 = -0.048463\).</li>
-    <li>New value: \(0.300000 - (-0.048463) = 0.348463\).</li>
-  </ol>
-  <p>Cat's second embedding number, as a check: \(0.5 \times 0.048950 = 0.024475\), and \(0.400000 - 0.024475 = 0.375525\).</p>
-  <p>An output weight's slope is (slope of that score) times (the embedding number it multiplies). The bias slope is just the score slope. The program prints old, slope, change, and new for all 20 parameters. Here are the rows. A slope of 0 means the parameter does not move on this example.</p>
-  <div class="scroll">
-    <table>
-      <thead><tr><th>Parameter</th><th>Old</th><th>Slope</th><th>Change</th><th>New</th></tr></thead>
-      <tbody>
-        <tr><td>E the 0</td><td>0.100000</td><td>0</td><td>0</td><td>0.100000</td></tr>
-        <tr><td>E the 1</td><td>0.200000</td><td>0</td><td>0</td><td>0.200000</td></tr>
-        <tr><td>E cat 0</td><td>0.300000</td><td>−0.096926</td><td>−0.048463</td><td>0.348463</td></tr>
-        <tr><td>E cat 1</td><td>0.400000</td><td>0.048950</td><td>0.024475</td><td>0.375525</td></tr>
-        <tr><td>E dog 0</td><td>0.500000</td><td>0</td><td>0</td><td>0.500000</td></tr>
-        <tr><td>E dog 1</td><td>0.600000</td><td>0</td><td>0</td><td>0.600000</td></tr>
-        <tr><td>E sat 0</td><td>0.700000</td><td>0</td><td>0</td><td>0.700000</td></tr>
-        <tr><td>E sat 1</td><td>0.800000</td><td>0</td><td>0</td><td>0.800000</td></tr>
-        <tr><td>W the 0</td><td>0.100000</td><td>0.071604</td><td>0.035802</td><td>0.064198</td></tr>
-        <tr><td>W the 1</td><td>0.000000</td><td>0.095472</td><td>0.047736</td><td>−0.047736</td></tr>
-        <tr><td>b the</td><td>0.000000</td><td>0.238681</td><td>0.119341</td><td>−0.119341</td></tr>
-        <tr><td>W cat 0</td><td>0.000000</td><td>0.072324</td><td>0.036162</td><td>−0.036162</td></tr>
-        <tr><td>W cat 1</td><td>0.100000</td><td>0.096432</td><td>0.048216</td><td>0.051784</td></tr>
-        <tr><td>b cat</td><td>0.000000</td><td>0.241080</td><td>0.120540</td><td>−0.120540</td></tr>
-        <tr><td>W dog 0</td><td>0.100000</td><td>0.074527</td><td>0.037263</td><td>0.062737</td></tr>
-        <tr><td>W dog 1</td><td>0.100000</td><td>0.099369</td><td>0.049684</td><td>0.050316</td></tr>
-        <tr><td>b dog</td><td>0.000000</td><td>0.248422</td><td>0.124211</td><td>−0.124211</td></tr>
-        <tr><td>W sat 0</td><td>0.200000</td><td>−0.218455</td><td>−0.109227</td><td>0.309227</td></tr>
-        <tr><td>W sat 1</td><td>0.000000</td><td>−0.291273</td><td>−0.145637</td><td>0.145637</td></tr>
-        <tr><td>b sat</td><td>0.100000</td><td>−0.728183</td><td>−0.364092</td><td>0.464092</td></tr>
-      </tbody>
-    </table>
+  <p>Softmax turns logits into a probability vector. The denominator is a sum, so the symbol is capital sigma.</p>
+  \[
+  p_k = \frac{e^{z_k}}{\sum_{j} e^{z_j}}.
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li><abbr title="capital sigma, SIG-muh, summation">Σ</abbr> <strong>capital sigma</strong> (SIG-muh). Sum over vocabulary indices \(j\). Lowercase σ is sigmoid, from lesson 1. Softmax is not a coordinate-wise sigmoid.</li>
+      <li>\(z_k\) logit \(k\). \(p_k\) its probability. The \(p_k\) are positive and sum to 1.</li>
+    </ul>
   </div>
-  <p>Only cat's embedding row moved. The input was cat, so the one-hot vector multiplied every other row by 0. Sat's row is still 0.7 and 0.8. Sat was the target, which changes the output weights for sat. It does not change sat's embedding, because sat was not the input.</p>
-  <p>One output row, so you can see the sign. Sat's bias slope is −0.728183. The change is \(0.5 \times -0.728183 = -0.3640915\), which the program prints as −0.364092. The new bias is \(0.100000 - (-0.364092) = 0.464092\). The bias of the correct token went up, which raises that token's score next time.</p>
-
-  <h2>Training, then writing a sentence</h2>
-  <p>The trainer starts again from the original weights. It does not continue from the single update above. Each epoch walks the eight pairs, in the order the sentences are written, and updates after every pair. There are 40 epochs. The learning rate stays 0.5.</p>
-  <p>The loss starts at 1.355006 and falls quickly, then levels off. Epoch 10 is 0.335829. Epoch 39 is 0.303950.</p>
-  <figure class="fig">
-    <img src="figures/lm-loss.svg" alt="A falling loss curve from about 1.36 down toward 0.30 over 40 epochs. A dashed gold line marks a floor at 0.281.">
-    <figcaption>Average cross-entropy. The dashed line is the lowest loss this data allows.</figcaption>
-  </figure>
-  <p>Why is there a floor above zero? "cat" and "dog" are always followed by "sat", so those pairs can reach loss 0. "the" is followed by cat three times and dog once. A perfect model says \(P(\text{cat}) = 0.75\) and \(P(\text{dog}) = 0.25\) after "the".</p>
+  <p>Subtract \(m = \max_k z_k\) before the exponential. Here \(m = 0.16\). The factor \(e^{-m}\) cancels between numerator and denominator, so the probabilities are unchanged, and the exponentials stay near 1.</p>
   <ol>
-    <li>\(-\ln(0.75) = 0.287682\). That is the loss on each "the → cat" pair.</li>
-    <li>\(-\ln(0.25) = 1.386294\). That is the loss on the one "the → dog" pair.</li>
-    <li>Three cat pairs plus one dog pair: \(3 \times 0.287682 + 1.386294 = 2.249340\).</li>
-    <li>Eight pairs in the epoch, and the other four can cost 0. Average: \(2.249340 / 8 = 0.281168\).</li>
+    <li>Shifted logits: \(0.03 - 0.16 = -0.13\), \(0.04 - 0.16 = -0.12\), \(0.07 - 0.16 = -0.09\), \(0\).</li>
+    <li>\(e^{-0.13} = 0.878095\), \(e^{-0.12} = 0.886920\), \(e^{-0.09} = 0.913931\), \(e^{0} = 1\).</li>
+    <li>The program’s sum of the unrounded exponentials is 3.678947. Dividing the printed exponentials by that sum matches the printed probabilities exactly:</li>
   </ol>
-  <p>Epoch 39's loss, 0.303950, is close to that floor. More epochs would shave a little more. The loss cannot reach 0, because one context has two legal next words.</p>
-  <figure class="fig">
-    <img src="figures/softmax-after.svg" alt="Two bar charts after training. After the, cat is about 0.63 and dog is about 0.36. After cat, sat is about 1.00 and the other bars are near zero.">
-    <figcaption>After training. After "the", cat is about 0.63 and dog is about 0.36. After "cat", sat is nearly certain.</figcaption>
-  </figure>
-  <p>The printed probabilities after training:</p>
   <ul>
-    <li>After the: cat 0.627760, dog 0.357565. The data was three cats and one dog, so cat should lead. Dog still has a real share.</li>
-    <li>After cat: sat 0.999366.</li>
-    <li>After dog: sat 0.997888.</li>
+    <li>\(0.878095 / 3.678947 = 0.238681\).</li>
+    <li>\(0.886920 / 3.678947 = 0.241080\).</li>
+    <li>\(0.913931 / 3.678947 = 0.248422\).</li>
+    <li>\(1 / 3.678947 = 0.271817\).</li>
   </ul>
-  <p>Sat's embedding is still 0.700000 and 0.800000. Across all 40 epochs, sat was never the input of a pair, so its row was never selected.</p>
-  <p class="def" id="generation"><strong>Generation.</strong> Generation means using the trained model to pick a next token, then feeding that token back in, to write text. This program picks the token with the highest probability. That choice is called greedy, because it always takes the biggest bar.</p>
-  <ol>
-    <li>Start with the.</li>
-    <li>The biggest bar is cat, probability 0.627760.</li>
-    <li>After cat, the biggest bar is sat, probability 0.999366.</li>
-  </ol>
-  <p>The sentence is <strong>the cat sat</strong>.</p>
+  <p>They sum to 1. Sat leads, barely.</p>
+  <figure class="fig">
+    <img src="figures/softmax-before.svg" alt="Four nearly equal bars before training, sat slightly highest, under a dashed line at probability 1.">
+    <figcaption>Before any update. The dashed line is probability 1.</figcaption>
+  </figure>
+  <p>Temperature rescales the logits before softmax. The coefficient is <abbr title="beta, BAY-tuh, softmax temperature">β</abbr> <strong>beta</strong> (BAY-tuh).</p>
+  \[
+  p_k = \frac{e^{z_k / \beta}}{\sum_j e^{z_j / \beta}}.
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li><abbr title="beta, BAY-tuh, temperature">β</abbr> <strong>beta</strong> (BAY-tuh). β = 1 is the softmax above. β &gt; 1 flattens the distribution. β is not a trained parameter here.</li>
+    </ul>
+  </div>
+  <p>With β = 2 the scores become 0.015, 0.02, 0.035, 0.08. The probabilities are 0.244357, 0.245582, 0.249293, 0.260768. Sat’s lead shrinks. The four numbers still sum to 1.</p>
 
-  <h2>The program</h2>
-  <p>Run it from <code>llm-curriculum/code/lesson-05</code> with <code>dotnet run</code>. The starting weights are fixed. There is no random number generator, so your output should match. <code>dotnet run -- --dump dump.txt</code> writes the loss list used for the curve.</p>
+  <h2 id="loss">Cross-entropy</h2>
+  <p>Let \(\mathbf{y}\) be the one-hot target. For cat → sat, \(\mathbf{y} = (0,0,0,1)\). Cross-entropy is</p>
+  \[
+  L = - \sum_k y_k \log p_k = - \log p_t
+  \]
+  <p>when \(\mathbf{y}\) is one-hot at index \(t\). A confident correct prediction has \(p_t\) near 1 and \(L\) near 0. Here \(p_t = 0.271817\). A calculator on that printed value gives \(-\ln(0.271817) = 1.302626\). The program uses the unrounded probability and prints 1.302627. A uniform guess on four tokens would cost \(\ln 4 = 1.386294\). The model is slightly better than uniform, because sat is slightly ahead.</p>
+
+  <h2 id="grad">Why the logit gradient is \(p - y\)</h2>
+  <p>Let \(S = \sum_j e^{z_j}\) and \(p_i = e^{z_i}/S\). Differentiating the quotient,</p>
+  \[
+  \frac{\partial p_i}{\partial z_k} = p_i\,(\mathbf{1}_{i=k} - p_k).
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li><abbr title="partial, PAR-shul">∂</abbr> partial derivative. One logit moves.</li>
+      <li>\(\mathbf{1}_{i=k}\) is 1 when \(i = k\) and 0 otherwise. This is the Jacobian of softmax: diagonal \(p_i(1-p_i)\), off-diagonal \(-p_i p_k\).</li>
+    </ul>
+  </div>
+  <p>For \(L = -\log p_t\),</p>
+  \[
+  \frac{\partial L}{\partial z_k} = -\frac{1}{p_t}\frac{\partial p_t}{\partial z_k} = -\frac{1}{p_t}\, p_t\,(\mathbf{1}_{t=k} - p_k) = p_k - y_k.
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li>\(y_k = \mathbf{1}_{t=k}\). The gradient is the probability vector minus the one-hot target.</li>
+      <li>The \(1/p_t\) from the logarithm cancels the \(p_t\) from the Jacobian. That cancellation is why the gradient is so simple.</li>
+    </ul>
+  </div>
+  <p>On this example:</p>
+  <ol>
+    <li>\(0.238681 - 0 = 0.238681\).</li>
+    <li>\(0.241080 - 0 = 0.241080\).</li>
+    <li>\(0.248422 - 0 = 0.248422\).</li>
+    <li>\(0.271817 - 1 = -0.728183\).</li>
+  </ol>
+  <p>The four slopes sum to 0, because probabilities sum to 1 and a single 1 was subtracted. The correct logit has a negative partial, so gradient descent will raise it. The others have positive partials, so their logits fall.</p>
+  <p>The learning rate is <abbr title="eta, AY-tuh, learning rate">η</abbr> <strong>eta</strong> (AY-tuh), η = 0.5, as in lesson 4. The first embedding coordinate of cat has slope \(-0.096926\), the program’s sum of \(\sum_k (\partial L/\partial z_k) W_{k0}\). Adding the four printed products gives \(-0.096927\); the program adds the unrounded products. Using the program’s slope: \(0.5 \times -0.096926 = -0.048463\), and \(0.300000 - (-0.048463) = 0.348463\). Only cat’s row of \(\mathbf{E}\) moves. Sat is the target, so sat’s output row moves, and sat’s embedding does not.</p>
+
+  <h2>After many steps</h2>
+  <p>Forty epochs, η = 0.5, from the same initial θ. The mean loss μ starts at 1.355006 and is 0.303950 at epoch 39.</p>
+  <p>The floor for this corpus: after “the”, the empirical next-token distribution is cat with probability 0.75 and dog with probability 0.25. Other contexts are deterministic and can reach loss 0.</p>
+  <ol>
+    <li>\(-\ln 0.75 = 0.287682\), three times.</li>
+    <li>\(-\ln 0.25 = 1.386294\), once.</li>
+    <li>\(3 \times 0.287682 + 1.386294 = 2.249340\).</li>
+    <li>Eight pairs: \(2.249340 / 8 = 0.281168\).</li>
+  </ol>
+  <figure class="fig">
+    <img src="figures/lm-loss.svg" alt="Training loss falling from about 1.36 toward 0.30, with a dashed floor at 0.281.">
+    <figcaption>Mean cross-entropy. The dashed line is the floor 0.281.</figcaption>
+  </figure>
+  <figure class="fig">
+    <img src="figures/softmax-after.svg" alt="After training, the token the predicts cat at about 0.63 and dog at about 0.36. The token cat predicts sat at about 1.">
+    <figcaption>Greedy decoding from “the” picks cat, then sat.</figcaption>
+  </figure>
+  <p>Greedy generation reads \(\arg\max_k p_k\). After “the” that index is cat, probability 0.627760. After “cat” it is sat, probability 0.999366. The string is “the cat sat”. Sat’s embedding is still \((0.7, 0.8)\), because sat was never a conditioning token.</p>
+
+  <h2>Program</h2>
+  <p>From <code>code/lesson-05</code>, run <code>dotnet run</code>. Initial θ is fixed.</p>
   <p class="label">Program</p>
-  <pre><code>// Lesson 5. A tiny next-token model with four words.
+  <pre><code>// Lesson 5. Next-token model. Softmax gradient is p - y.
 // Run from this folder: dotnet run
 // Optional picture data: dotnet run -- --dump dump.txt
 
@@ -413,7 +347,33 @@ var dScore = new double[Vocab];
 for (int token = 0; token &lt; Vocab; token++)
 {
     dScore[token] = probs[token] - (token == wanted ? 1 : 0);
+    double oneHot = token == wanted ? 1 : 0;
     Console.WriteLine(&quot;  slope of score &quot; + words[token] + &quot; = &quot; + F6(dScore[token]));
+    Console.WriteLine(&quot;    p - y = &quot; + F6(probs[token]) + &quot; - &quot; + F(oneHot) + &quot; = &quot; + F6(probs[token] - oneHot));
+}
+
+bool gradMatch = true;
+for (int token = 0; token &lt; Vocab; token++)
+{
+    double oneHot = token == wanted ? 1 : 0;
+    if (dScore[token] != probs[token] - oneHot) gradMatch = false;
+}
+Console.WriteLine(&quot;  slopes equal p - y: &quot; + (gradMatch ? &quot;yes&quot; : &quot;no&quot;));
+
+double beta = 2;
+var cooled = new double[Vocab];
+for (int token = 0; token &lt; Vocab; token++) cooled[token] = scores[token] / beta;
+double[] coolProbs = Softmax(cooled, out _, out double[] coolShift, out double[] coolExp, out double coolSum);
+Console.WriteLine(&quot;Softmax with temperature beta = 2&quot;);
+Console.WriteLine(&quot;  scores divided by beta&quot;);
+for (int token = 0; token &lt; Vocab; token++)
+{
+    Console.WriteLine(&quot;  &quot; + words[token] + &quot;  &quot; + F(scores[token]) + &quot; / &quot; + F(beta) + &quot; = &quot; + F(cooled[token]));
+}
+Console.WriteLine(&quot;  probabilities&quot;);
+for (int token = 0; token &lt; Vocab; token++)
+{
+    Console.WriteLine(&quot;  &quot; + words[token] + &quot;  &quot; + F6(coolProbs[token]));
 }
 
 Console.WriteLine(&quot;  slope of the cat embedding&quot;);
@@ -641,9 +601,25 @@ One update on input cat, target sat
     P(sat) = 1.000000 / 3.678947 = 0.271817
   cross-entropy = -ln(0.271817) = 1.302627
   slope of score the = 0.238681
+    p - y = 0.238681 - 0 = 0.238681
   slope of score cat = 0.241080
+    p - y = 0.241080 - 0 = 0.241080
   slope of score dog = 0.248422
+    p - y = 0.248422 - 0 = 0.248422
   slope of score sat = -0.728183
+    p - y = 0.271817 - 1 = -0.728183
+  slopes equal p - y: yes
+Softmax with temperature beta = 2
+  scores divided by beta
+  the  0.03 / 2 = 0.015
+  cat  0.04 / 2 = 0.02
+  dog  0.07 / 2 = 0.035
+  sat  0.16 / 2 = 0.08
+  probabilities
+  the  0.244357
+  cat  0.245582
+  dog  0.249293
+  sat  0.260768
   slope of the cat embedding
     dim 0  the  0.238681 * 0.100000 = 0.023868
     dim 0  cat  0.241080 * 0.000000 = 0.000000
@@ -734,11 +710,10 @@ Generated text, starting from the
   <h2>Recap</h2>
   <div class="recap">
     <ul>
-      <li>A token is an item in the vocabulary. A one-hot vector picks that token's embedding row.</li>
-      <li>Logits are scores. Softmax turns them into probabilities by exponentiating and dividing by the sum.</li>
-      <li>Cross-entropy is \(-\ln p\) for the correct token.</li>
-      <li>The slope of each logit is its probability, minus 1 for the correct token.</li>
-      <li>One update on cat → sat moves only cat's embedding. After 40 epochs the model writes "the cat sat", and the loss sits near the floor of 0.281 caused by the ambiguous word "the".</li>
+      <li>Next-token prediction is a distribution \(p(k \mid \text{context})\). Here the context is one token and \(p\) is a softmax.</li>
+      <li>Capital Σ is the softmax denominator. β is temperature. μ is the mean loss.</li>
+      <li>Cross-entropy of a one-hot target is \(-\log p_t\). Its logit gradient is \(p - y\), which the program checks entrywise.</li>
+      <li>One step on cat → sat moves cat’s embedding and the output rows. Forty epochs produce “the cat sat”, with μ near the floor 0.281.</li>
     </ul>
   </div>
 
@@ -746,42 +721,38 @@ Generated text, starting from the
   <div class="practice">
     <ol>
       <li>
-        <p>Write the one-hot vector for dog.</p>
+        <p>If all four logits are equal, what is \(p\), and what is \(\partial L/\partial z\) when the target is index 0?</p>
         <details>
           <summary>Answer</summary>
-          <p>0, 0, 1, 0. Dog is index 2, so the 1 is in the third slot. Counting starts at 0.</p>
+          <p>\(p = (1/4, 1/4, 1/4, 1/4)\). Then \(p - y = (-3/4, 1/4, 1/4, 1/4)\).</p>
         </details>
       </li>
       <li>
-        <p>If all four scores are equal, what is each probability? Why?</p>
+        <p>Why can μ not reach 0 on this corpus, even with a perfect model?</p>
         <details>
           <summary>Answer</summary>
-          <p>Each probability is 0.25.</p>
-          <p>Equal scores have equal exponentials. Four equal positive numbers that sum to 1 must each be \(1/4\).</p>
+          <p>“the” is followed by two different tokens. Any distribution that fits both pays \(-\ln 0.75\) three times and \(-\ln 0.25\) once per epoch. Averaged over eight pairs, that is 0.281168.</p>
         </details>
       </li>
       <li>
-        <p>Why is sat's embedding still 0.7 and 0.8 after training?</p>
+        <p>Does increasing β from 1 to 2 make the distribution sharper or flatter? Use the two sat probabilities on the page.</p>
         <details>
           <summary>Answer</summary>
-          <p>The embedding row that changes is the row of the input token. Sat is a target in these pairs. It is never the input. Its row is multiplied by 0 in every one-hot vector we train on, so its slope stays 0.</p>
+          <p>Flatter. Sat falls from 0.271817 to 0.260768, closer to 0.25.</p>
         </details>
       </li>
     </ol>
   </div>
-
   <div class="notebook">
-    <p><strong>Notebook.</strong> <a href="notebooks/05-language-model.ipynb" download>Download lesson 5</a>. Open it in Visual Studio Code with the Polyglot Notebooks extension and the .NET (C#) kernel. One cell asks you to add a fourth copy of "the dog sat" and see whether greedy generation still picks cat.</p>
+    <p><strong>Notebook.</strong> <a href="notebooks/05-language-model.ipynb" download>05-language-model.ipynb</a>. Polyglot Notebooks, .NET (C#) kernel.</p>
   </div>
-  <p>The next lesson writes this picture with matrices, and counts what happens when a layer is thousands of neurons wide. The lessons after that, listed on the <a href="index.html#later">course overview</a>, cover attention and the later ways to change weights. They are not written yet.</p>
-
   <nav class="pager" aria-label="Nearby lessons">
-    <a href="04-xor.html"><small>Previous</small>Learning XOR</a>
-    <a class="next" href="06-matrices.html"><small>Next</small>Matrices and layers</a>
+    <a href="04-backprop.html"><small>Previous</small>Backpropagation</a>
+    <a class="next" href="index.html#later"><small>Next</small>What comes next</a>
   </nav>
 </main>
 <footer class="site">
-  <p><a href="index.html">All lessons</a> · <a href="glossary.html">Glossary</a> · <a href="../index.html">Site home</a></p>
+  <p><a href="index.html">Lessons</a> · <a href="notation.html">Notation</a> · <a href="glossary.html">Glossary</a></p>
 </footer>
 <script src="site.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>

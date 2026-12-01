@@ -342,6 +342,28 @@ footer.site {
 }
 
 .katex { color: var(--ink); font-size: 1.05em; }
+abbr[title] {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+  cursor: help;
+}
+.legend {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem 0.7rem;
+  margin: 0.35rem 0 1.3rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.92rem;
+}
+.legend p { margin: 0.2rem 0 0.35rem; }
+.legend ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.legend li { margin: 0.28rem 0; }
+.sym {
+  font-family: Georgia, serif;
+  font-weight: 700;
+}
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;

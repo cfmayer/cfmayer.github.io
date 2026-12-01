@@ -27,9 +27,25 @@ One update on input cat, target sat
     P(sat) = 1.000000 / 3.678947 = 0.271817
   cross-entropy = -ln(0.271817) = 1.302627
   slope of score the = 0.238681
+    p - y = 0.238681 - 0 = 0.238681
   slope of score cat = 0.241080
+    p - y = 0.241080 - 0 = 0.241080
   slope of score dog = 0.248422
+    p - y = 0.248422 - 0 = 0.248422
   slope of score sat = -0.728183
+    p - y = 0.271817 - 1 = -0.728183
+  slopes equal p - y: yes
+Softmax with temperature beta = 2
+  scores divided by beta
+  the  0.03 / 2 = 0.015
+  cat  0.04 / 2 = 0.02
+  dog  0.07 / 2 = 0.035
+  sat  0.16 / 2 = 0.08
+  probabilities
+  the  0.244357
+  cat  0.245582
+  dog  0.249293
+  sat  0.260768
   slope of the cat embedding
     dim 0  the  0.238681 * 0.100000 = 0.023868
     dim 0  cat  0.241080 * 0.000000 = 0.000000

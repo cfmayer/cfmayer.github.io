@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2: Layers · How language models learn</title>
+<meta name="description" content="A layer is many neurons on one input. Indexed notation, and a ReLU that zeros a path.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="notation.html">Notation</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Lesson 2</p>
+  <h1>Layers</h1>
+  <p class="lede">One neuron is an affine map \(\mathbb{R}^n \to \mathbb{R}\). A layer is several of them on the same input, so the map is \(\mathbb{R}^n \to \mathbb{R}^m\). A network is those maps composed.</p>
+  <nav class="crumbs" aria-label="Lessons">
+    <a href="01-neuron.html">1</a>
+    <a href="02-layers.html" aria-current="page">2</a>
+    <a href="03-matrices.html">3</a>
+    <a href="04-backprop.html">4</a>
+    <a href="05-language-model.html">5</a>
+  </nav>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="01-neuron.html"><small>Previous</small>The neuron</a>
+    <a class="next" href="03-matrices.html"><small>Next</small>Matrices</a>
+  </nav>
+
+  <h2 id="index">Indexed form</h2>
+  <p>Layer \(\ell\) has weight rows \(\mathbf{w}_i^{(\ell)}\) and biases \(b_i^{(\ell)}\). The previous layer’s activations are \(a_j^{(\ell-1)}\), and \(a^{(0)} = \mathbf{x}\). Each unit is the neuron from lesson 1:</p>
+  \[
+  z_i^{(\ell)} = \sum_j W_{ij}^{(\ell)} a_j^{(\ell-1)} + b_i^{(\ell)}, \qquad a_i^{(\ell)} = \phi\!\left(z_i^{(\ell)}\right).
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li><abbr title="capital sigma, SIG-muh, summation">Σ</abbr> <strong>capital sigma</strong> (SIG-muh). Sum over incoming units \(j\). Not sigmoid.</li>
+      <li>\(\ell\) the layer index. \((\ell)\) is a label, not an exponent.</li>
+      <li>\(W_{ij}^{(\ell)}\) the weight from unit \(j\) in the previous layer to unit \(i\) in this one.</li>
+      <li><abbr title="phi, FYE, activation">φ</abbr> <strong>phi</strong> (FYE). Applied independently to each pre-activation.</li>
+      <li><abbr title="theta, THAY-tuh, parameters">θ</abbr> <strong>theta</strong> (THAY-tuh) is the collection of every \(W^{(\ell)}\) and \(b^{(\ell)}\). It is not written in the display, and it is what training will move.</li>
+    </ul>
+  </div>
+  <p>The partial of one pre-activation with respect to one incoming activation is the weight on that edge. <abbr title="partial, PAR-shul">∂</abbr> is the partial derivative.</p>
+  \[
+  \frac{\partial z_i^{(\ell)}}{\partial a_j^{(\ell-1)}} = W_{ij}^{(\ell)}.
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li><abbr title="partial, PAR-shul">∂</abbr> partial derivative. Only \(a_j^{(\ell-1)}\) moves.</li>
+    </ul>
+  </div>
+
+  <h2>A 2–3–1 network, by hand</h2>
+  <p>Input \(\mathbf{x} = (1, 2)\). Three hidden units, ReLU, then one ReLU output. This is small enough that every product fits on the page. Lesson 3 will do the same arithmetic as one matrix product.</p>
+  <h3>Hidden unit 1</h3>
+  <p>Weights \((1, 0)\), bias 0.</p>
+  <ol>
+    <li>\(1 \times 1 = 1\), \(0 \times 2 = 0\).</li>
+    <li>\(z = 1 + 0 + 0 = 1\). ReLU: \(a = 1\).</li>
+  </ol>
+  <h3>Hidden unit 2</h3>
+  <p>Weights \((0, 1)\), bias \(-3\).</p>
+  <ol>
+    <li>\(0 \times 1 = 0\), \(1 \times 2 = 2\).</li>
+    <li>\(z = 0 + 2 + (-3) = -1\). ReLU: \(a = 0\).</li>
+  </ol>
+  <h3>Hidden unit 3</h3>
+  <p>Weights \((0.5, 0.5)\), bias 0.</p>
+  <ol>
+    <li>\(0.5 \times 1 = 0.5\), \(0.5 \times 2 = 1\).</li>
+    <li>\(z = 0.5 + 1 + 0 = 1.5\). ReLU: \(a = 1.5\).</li>
+  </ol>
+  <p>The hidden activation is \((1, 0, 1.5)\).</p>
+  <h3>Output unit</h3>
+  <p>Weights \((2, 5, -1)\), bias 1.</p>
+  <ol>
+    <li>\(2 \times 1 = 2\).</li>
+    <li>\(5 \times 0 = 0\). The weight is 5 and the product is still 0, because the incoming activation is 0.</li>
+    <li>\(-1 \times 1.5 = -1.5\).</li>
+    <li>\(z = 2 + 0 + (-1.5) + 1\). In pieces: \(2 + (-1.5) = 0.5\), then \(0.5 + 1 = 1.5\).</li>
+    <li>ReLU(1.5) = 1.5.</li>
+  </ol>
+  <figure class="fig">
+    <img src="figures/layer.svg" alt="Network with inputs 1 and 2, hidden units H1, H2, H3 outputting 1, 0, and 1.5, and an output of 1.5. H2 is marked as adding nothing.">
+    <figcaption>H2 is off. Its outgoing weight cannot revive a zero activation.</figcaption>
+  </figure>
+  <p>The partial of the output pre-activation with respect to H2’s activation is the weight 5. The partial of H2’s activation with respect to its own pre-activation is \(\phi'(-1) = 0\). The chain product through that unit is zero. Lesson 4 writes that product as an error signal.</p>
+
+  <h2>Program</h2>
+  <p>From <code>code/lesson-02</code>, run <code>dotnet run</code>.</p>
+  <p class="label">Program</p>
+  <pre><code>// Lesson 2. A layer, then one more unit that reads those activations.
+// Run from this folder: dotnet run
+
+using System.Globalization;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+string F(double x) =&gt; x.ToString(&quot;0.######&quot;, CultureInfo.InvariantCulture);
+
+double Relu(double z) =&gt; z &gt; 0 ? z : 0;
+
+double x1 = 1;
+double x2 = 2;
+Console.WriteLine(&quot;Inputs&quot;);
+Console.WriteLine(&quot;  x1 = &quot; + F(x1));
+Console.WriteLine(&quot;  x2 = &quot; + F(x2));
+
+// Hidden neuron h, weights on x1 and x2, then bias.
+(double z, double a) Hidden(double w1, double w2, double bias)
+{
+    double product1 = x1 * w1;
+    double product2 = x2 * w2;
+    double z = product1 + product2 + bias;
+    return (z, Relu(z));
+}
+
+void Show(string name, double w1, double w2, double bias, double z, double a)
+{
+    Console.WriteLine(name);
+    Console.WriteLine(&quot;  &quot; + F(x1) + &quot; * &quot; + F(w1) + &quot; = &quot; + F(x1 * w1));
+    Console.WriteLine(&quot;  &quot; + F(x2) + &quot; * &quot; + F(w2) + &quot; = &quot; + F(x2 * w2));
+    Console.WriteLine(&quot;  z = &quot; + F(x1 * w1) + &quot; + &quot; + F(x2 * w2) + &quot; + &quot; + F(bias) + &quot; = &quot; + F(z));
+    Console.WriteLine(&quot;  ReLU(z) = &quot; + F(a));
+}
+
+(double z1, double a1) = Hidden(1, 0, 0);
+(double z2, double a2) = Hidden(0, 1, -3);
+(double z3, double a3) = Hidden(0.5, 0.5, 0);
+
+Console.WriteLine(&quot;Hidden layer (three neurons, same inputs)&quot;);
+Show(&quot;  neuron H1, weights 1 and 0, bias 0&quot;, 1, 0, 0, z1, a1);
+Show(&quot;  neuron H2, weights 0 and 1, bias -3&quot;, 0, 1, -3, z2, a2);
+Show(&quot;  neuron H3, weights 0.5 and 0.5, bias 0&quot;, 0.5, 0.5, 0, z3, a3);
+
+Console.WriteLine(&quot;Output neuron (reads H1, H2, H3)&quot;);
+double ow1 = 2;
+double ow2 = 5;
+double ow3 = -1;
+double ob = 1;
+double p1 = a1 * ow1;
+double p2 = a2 * ow2;
+double p3 = a3 * ow3;
+double oz = p1 + p2 + p3 + ob;
+double output = Relu(oz);
+Console.WriteLine(&quot;  &quot; + F(a1) + &quot; * &quot; + F(ow1) + &quot; = &quot; + F(p1));
+Console.WriteLine(&quot;  &quot; + F(a2) + &quot; * &quot; + F(ow2) + &quot; = &quot; + F(p2));
+Console.WriteLine(&quot;  &quot; + F(a3) + &quot; * &quot; + F(ow3) + &quot; = &quot; + F(p3));
+Console.WriteLine(&quot;  z = &quot; + F(p1) + &quot; + &quot; + F(p2) + &quot; + &quot; + F(p3) + &quot; + &quot; + F(ob) + &quot; = &quot; + F(oz));
+Console.WriteLine(&quot;  ReLU(z) = &quot; + F(output));
+Console.WriteLine(&quot;H2 contributed &quot; + F(p2) + &quot; because its output was &quot; + F(a2) + &quot;.&quot;);</code></pre>
+  <p class="label">Expected output</p>
+  <pre class="out"><code>Inputs
+  x1 = 1
+  x2 = 2
+Hidden layer (three neurons, same inputs)
+  neuron H1, weights 1 and 0, bias 0
+  1 * 1 = 1
+  2 * 0 = 0
+  z = 1 + 0 + 0 = 1
+  ReLU(z) = 1
+  neuron H2, weights 0 and 1, bias -3
+  1 * 0 = 0
+  2 * 1 = 2
+  z = 0 + 2 + -3 = -1
+  ReLU(z) = 0
+  neuron H3, weights 0.5 and 0.5, bias 0
+  1 * 0.5 = 0.5
+  2 * 0.5 = 1
+  z = 0.5 + 1 + 0 = 1.5
+  ReLU(z) = 1.5
+Output neuron (reads H1, H2, H3)
+  1 * 2 = 2
+  0 * 5 = 0
+  1.5 * -1 = -1.5
+  z = 2 + 0 + -1.5 + 1 = 1.5
+  ReLU(z) = 1.5
+H2 contributed 0 because its output was 0.</code></pre>
+
+  <h2>Recap</h2>
+  <div class="recap">
+    <ul>
+      <li>A layer evaluates many copies of \(z_i = \sum_j W_{ij} a_j + b_i\), then φ on each \(z_i\).</li>
+      <li>Capital Σ is the sum. φ is the activation. ∂ is a partial.</li>
+      <li>The worked network maps \((1, 2)\) to hidden \((1, 0, 1.5)\) and then to 1.5.</li>
+      <li>A ReLU at a negative pre-activation has slope 0, so that unit drops out of both the value and the gradient.</li>
+    </ul>
+  </div>
+
+  <h2>Practice</h2>
+  <div class="practice">
+    <ol>
+      <li>
+        <p>Keep the hidden activations \((1, 0, 1.5)\) and the output weights \((2, 5, -1)\). Set the output bias to 0. What is ReLU of the new pre-activation?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(2 + 0 + (-1.5) + 0 = 0.5\). ReLU(0.5) = 0.5.</p>
+        </details>
+      </li>
+      <li>
+        <p>Two units read the scalar input 3. Unit P has weight 1 and bias 0. Unit Q has weight \(-1\) and bias 2. Both use ReLU. What are the activations?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>P: \(z = 3\), activation 3. Q: \(z = -3 + 2 = -1\), activation 0.</p>
+        </details>
+      </li>
+      <li>
+        <p>In the worked network, \(\partial z_{\text{out}} / \partial a_2 = 5\) and \(\phi'(z_2) = 0\). What is \(\partial a_{\text{out}} / \partial z_2\) if the output ReLU is on, so its slope is 1?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>The chain is \(1 \times 5 \times 0 = 0\). The output does not depend on \(z_2\) at this point.</p>
+        </details>
+      </li>
+    </ol>
+  </div>
+  <div class="notebook">
+    <p><strong>Notebook.</strong> <a href="notebooks/02-layers.ipynb" download>02-layers.ipynb</a>. Polyglot Notebooks, .NET (C#) kernel.</p>
+  </div>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="01-neuron.html"><small>Previous</small>The neuron</a>
+    <a class="next" href="03-matrices.html"><small>Next</small>Matrices</a>
+  </nav>
+</main>
+<footer class="site">
+  <p><a href="index.html">Lessons</a> · <a href="notation.html">Notation</a> · <a href="glossary.html">Glossary</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4: Backpropagation · How language models learn</title>
+<meta name="description" content="Loss, chain rule, Jacobians, and one XOR parameter update in scalar and matrix form.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="notation.html">Notation</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Lesson 4</p>
+  <h1>Backpropagation</h1>
+  <p class="lede">Training moves <abbr title="theta, THAY-tuh, the parameters">θ</abbr> <strong>theta</strong> (THAY-tuh) to reduce a scalar loss. Backpropagation is the chain rule, organized from the loss backward through the layers of lessons 2 and 3.</p>
+  <nav class="crumbs" aria-label="Lessons">
+    <a href="01-neuron.html">1</a>
+    <a href="02-layers.html">2</a>
+    <a href="03-matrices.html">3</a>
+    <a href="04-backprop.html" aria-current="page">4</a>
+    <a href="05-language-model.html">5</a>
+  </nav>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="03-matrices.html"><small>Previous</small>Matrices</a>
+    <a class="next" href="05-language-model.html"><small>Next</small>Language model</a>
+  </nav>
+
+  <h2 id="xor">Why one linear unit cannot fit XOR</h2>
+  <p>XOR on \(\{0,1\}^2\) has targets 0, 1, 1, 0 at \((0,0)\), \((1,0)\), \((0,1)\), \((1,1)\). A single affine unit \(y = \mathbf{w}^\top \mathbf{x} + b\) obeys</p>
+  \[
+  y(1,0) + y(0,1) - y(0,0) = y(1,1).
+  \]
+  <p>Targets 1, 1, and 0 on the first three points force \(y(1,1) = 2\), not 0. The four points are not linearly separable: no hyperplane puts the two positive points on one side and the two negative points on the other.</p>
+  <figure class="fig">
+    <img src="figures/xor-points.svg" alt="Four XOR points and a vertical dashed line that fails to separate the classes.">
+    <figcaption>Squares are target 1. Circles are target 0. One straight cut fails.</figcaption>
+  </figure>
+  <p>The network that can represent XOR has two ReLU hidden units and an identity output. Identity means \(\phi(z) = z\), so the output slope is 1. Lesson 3 already evaluated it at \((1, 0)\): hidden activations \((1, 0.5)\), prediction \(y = 0.75\).</p>
+  <figure class="fig">
+    <img src="figures/xor-net.svg" alt="Two ReLU hidden units and one identity output.">
+    <figcaption>Hidden units use ReLU. The output does not.</figcaption>
+  </figure>
+
+  <h2 id="loss">Loss</h2>
+  <p>On one example the loss is half the squared error. The factor \(\tfrac{1}{2}\) cancels the 2 from differentiating a square.</p>
+  \[
+  L = \tfrac{1}{2}(y - t)^2.
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li>\(L\) the loss, a scalar.</li>
+      <li>\(y\) the prediction. \(t\) the target.</li>
+    </ul>
+  </div>
+  <p>Here \(y = 0.75\) and \(t = 1\).</p>
+  <ol>
+    <li>\(y - t = -0.25\).</li>
+    <li>\((-0.25)^2 = 0.0625\).</li>
+    <li>\(L = 0.5 \times 0.0625 = 0.03125\).</li>
+  </ol>
+  <p>The partial of \(L\) with respect to \(y\), <abbr title="partial, PAR-shul">∂</abbr>, is</p>
+  \[
+  \frac{\partial L}{\partial y} = y - t = -0.25.
+  \]
+  <p>A forward difference of size 0.001 moves \(y\) to 0.751. The new loss is \(0.5 \times (-0.249)^2 = 0.0310005\). The change per unit is \((0.0310005 - 0.03125)/0.001 = -0.2495\), already close to \(-0.25\).</p>
+  <p>Over a batch, the quantity we plot is the mean loss. That mean is <abbr title="mu, MYOO, a mean">μ</abbr> <strong>mu</strong> (MYOO). For four examples, \(\mu = \frac{1}{4}\sum_{n=1}^{4} L_n\). Capital <abbr title="capital sigma, SIG-muh, summation">Σ</abbr> <strong>sigma</strong> (SIG-muh) is the sum. It is not the sigmoid σ.</p>
+
+  <h2 id="chain">Chain rule and δ</h2>
+  <p>Define the error signal at a pre-activation as the partial of the loss with respect to that pre-activation. The letter is <abbr title="delta, DEL-tuh, error signal">δ</abbr> <strong>delta</strong> (DEL-tuh).</p>
+  \[
+  \delta = \frac{\partial L}{\partial z}.
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li><abbr title="delta, DEL-tuh, ∂L/∂z">δ</abbr> <strong>delta</strong> (DEL-tuh). How the loss responds to this unit’s pre-activation.</li>
+      <li><abbr title="partial, PAR-shul">∂</abbr> partial derivative.</li>
+    </ul>
+  </div>
+  <p>The output activation is the identity, so \(\partial y/\partial z_{\text{out}} = 1\) and \(\delta_{\text{out}} = -0.25\).</p>
+  <p>A hidden unit affects \(y\) only through the output weight \(v_i\) and through its own activation slope \(\phi'(z_i)\):</p>
+  \[
+  \delta_i = \delta_{\text{out}}\, v_i\, \phi'(z_i).
+  \]
+  <p>Both hidden pre-activations are positive, so both ReLU slopes are 1. Both output weights are 0.5.</p>
+  <ol>
+    <li>\(\delta_0 = -0.25 \times 0.5 \times 1 = -0.125\).</li>
+    <li>\(\delta_1 = -0.25 \times 0.5 \times 1 = -0.125\).</li>
+  </ol>
+  <p>The Jacobian of the hidden activation map \(\mathbf{z} \mapsto \phi(\mathbf{z})\) is diagonal, with those slopes on the diagonal. Here it is the \(2 \times 2\) identity. Multiplying by that Jacobian is the elementwise product above. A denser activation, such as softmax in lesson 5, has a Jacobian that is not diagonal, and the same chain rule still applies.</p>
+
+  <h2 id="grad">Gradient and the step</h2>
+  <p>The gradient <abbr title="nabla, NAB-luh, the gradient">∇</abbr> <strong>nabla</strong> (NAB-luh) stacks every partial into one vector, in the same order as θ.</p>
+  \[
+  \nabla_{\theta} L = \left(\frac{\partial L}{\partial \theta_1}, \frac{\partial L}{\partial \theta_2}, \ldots\right).
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li><abbr title="nabla, NAB-luh, gradient">∇</abbr> <strong>nabla</strong> (NAB-luh). The full list of partials.</li>
+      <li><abbr title="theta, THAY-tuh, parameters">θ</abbr> <strong>theta</strong> (THAY-tuh). Every weight and bias.</li>
+    </ul>
+  </div>
+  <p>Because \(z_i = w_{i1} x_1 + w_{i2} x_2 + b_i\) and \(a_i = \phi(z_i)\),</p>
+  \[
+  \frac{\partial L}{\partial w_{ik}} = \delta_i x_k, \qquad \frac{\partial L}{\partial b_i} = \delta_i, \qquad \frac{\partial L}{\partial v_i} = \delta_{\text{out}} a_i.
+  \]
+  <p>On this example \(x_2 = 0\), so every weight that multiplies \(x_2\) has partial 0.</p>
+  <ol>
+    <li>\(\partial L/\partial w_{00} = -0.125 \times 1 = -0.125\). \(\partial L/\partial w_{01} = -0.125 \times 0 = 0\).</li>
+    <li>\(\partial L/\partial w_{10} = -0.125\). \(\partial L/\partial w_{11} = 0\).</li>
+    <li>\(\partial L/\partial v_0 = -0.25 \times 1 = -0.25\). \(\partial L/\partial v_1 = -0.25 \times 0.5 = -0.125\).</li>
+    <li>Bias partials equal the deltas: \(-0.125\), \(-0.125\), and \(-0.25\).</li>
+  </ol>
+  <p>Gradient descent steps against that vector. The step size is <abbr title="eta, AY-tuh, learning rate">η</abbr> <strong>eta</strong> (AY-tuh).</p>
+  \[
+  \theta \leftarrow \theta - \eta \nabla_{\theta} L.
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li><abbr title="eta, AY-tuh, learning rate">η</abbr> <strong>eta</strong> (AY-tuh). The learning rate. Here η = 0.5. Some texts use α for this. This course keeps α for the leak in lesson 1 and η for the step size.</li>
+      <li><abbr title="nabla, NAB-luh">∇</abbr> the gradient just computed.</li>
+    </ul>
+  </div>
+  <p>One coordinate, \(w_{00}\): change \(0.5 \times -0.125 = -0.0625\), so \(0.5 - (-0.0625) = 0.5625\). The full step:</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Parameter</th><th>Old</th><th>Partial</th><th>New</th></tr></thead>
+      <tbody>
+        <tr><td>\(w_{00}\)</td><td>0.5</td><td>−0.125</td><td>0.5625</td></tr>
+        <tr><td>\(w_{01}\)</td><td>0.5</td><td>0</td><td>0.5</td></tr>
+        <tr><td>\(b_0\)</td><td>0.5</td><td>−0.125</td><td>0.5625</td></tr>
+        <tr><td>\(w_{10}\)</td><td>−0.5</td><td>−0.125</td><td>−0.4375</td></tr>
+        <tr><td>\(w_{11}\)</td><td>0.5</td><td>0</td><td>0.5</td></tr>
+        <tr><td>\(b_1\)</td><td>1</td><td>−0.125</td><td>1.0625</td></tr>
+        <tr><td>\(v_0\)</td><td>0.5</td><td>−0.25</td><td>0.625</td></tr>
+        <tr><td>\(v_1\)</td><td>0.5</td><td>−0.125</td><td>0.5625</td></tr>
+        <tr><td>output bias</td><td>0</td><td>−0.25</td><td>0.125</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Check the output bias: \(0 - 0.5 \times (-0.25) = 0.125\). And \(w_{10}\): \(-0.5 - 0.5 \times (-0.125) = -0.4375\).</p>
+
+  <h2>The same step as matrices</h2>
+  <p>Let \(\boldsymbol{\delta}\) be the column of hidden deltas, \(\mathbf{a}\) the hidden activations, and \(\mathbf{x}\) the input. The output-weight gradient is the outer product \(\delta_{\text{out}} \mathbf{a}^\top\). The hidden-weight gradient is \(\boldsymbol{\delta}\mathbf{x}^\top\).</p>
+  \[
+  \frac{\partial L}{\partial \mathbf{V}} = \delta_{\text{out}}\, \mathbf{a}^\top, \qquad \frac{\partial L}{\partial \mathbf{W}} = \boldsymbol{\delta}\, \mathbf{x}^\top.
+  \]
+  <div class="legend">
+    <p>Symbols in this equation</p>
+    <ul>
+      <li>\(\top\) transpose. \(\mathbf{a}^\top\) is the row \((1,\ 0.5)\). \(\mathbf{x}^\top\) is the row \((1,\ 0)\).</li>
+      <li><abbr title="delta, DEL-tuh">δ</abbr> the error column \((-0.125, -0.125)^\top\).</li>
+    </ul>
+  </div>
+  <p>Products: \(-0.25 \times 1 = -0.25\), \(-0.25 \times 0.5 = -0.125\), and each entry of \(\boldsymbol{\delta}\mathbf{x}^\top\) is \(-0.125 \times 1\) or \(-0.125 \times 0\). Subtracting \(\eta = 0.5\) times that matrix from \(\mathbf{W}\) reproduces the table. The program checks the two forms against each other.</p>
+  <p>Hidden signal before the ReLU Jacobian is \(\mathbf{V}^\top \delta_{\text{out}}\). With \(\mathbf{V} = (0.5,\ 0.5)\), that column is \((0.5, 0.5)^\top (-0.25) = (-0.125, -0.125)^\top\). The Jacobian is \(I\), so δ does not change further.</p>
+
+  <h2 id="lambda">A note on weight decay</h2>
+  <p>An extra penalty \(\frac{\lambda}{2}\lVert\theta\rVert^2\) has gradient <abbr title="lambda, LAM-duh, weight-decay coefficient">λ</abbr> <strong>lambda</strong> (LAM-duh) times θ. It is not part of the XOR run. For a single weight \(w = 0.5\) and \(\lambda = 0.1\), the extra partial is \(\lambda w = 0.05\). The update would subtract \(\eta\) times (data gradient + λθ).</p>
+  <div class="legend">
+    <p>Symbols</p>
+    <ul>
+      <li><abbr title="lambda, LAM-duh">λ</abbr> <strong>lambda</strong> (LAM-duh). A fixed coefficient on the squared parameter norm. Not an eigenvalue in this lesson.</li>
+    </ul>
+  </div>
+
+  <h2>What repeated steps do</h2>
+  <p>Stochastic gradient descent applies the update to one example, then the next. An epoch is one pass over the four rows, in the order \((1,0)\), \((0,1)\), \((0,0)\), \((1,1)\). The first update of epoch 0 is the table above. The plotted μ starts at 0.071063, rises while early steps hurt other rows, and is 0 by epoch 60 for the two-unit net.</p>
+  <p>A lone affine unit, trained with η = 0.1 from \((0.5, 0.5, 0.5)\), ends at mean loss 0.154333. Its four predictions are all below 0.5. The geometry at the start of the lesson is why: the hypothesis class cannot contain XOR.</p>
+  <figure class="fig">
+    <img src="figures/xor-loss.svg" alt="Loss curves. The two-unit network falls to zero after an early rise. The single unit flattens near 0.15.">
+    <figcaption>Teal: two hidden units, η = 0.5. Coral: one affine unit, η = 0.1.</figcaption>
+  </figure>
+  <figure class="fig">
+    <img src="figures/xor-boundary.svg" alt="Decision regions after training. Teal covers the class-1 corners (1, 0) and (0, 1). Coral covers (0, 0) and (1, 1).">
+    <figcaption>The level set \(y = 0.5\) is no longer a single line.</figcaption>
+  </figure>
+  <p>After training, one hidden unit is on at \((1,0)\) and off at \((0,1)\). The other unit does the opposite. Both are off at \((0,0)\) and at \((1,1)\), so the identity output is 0 there and near 1 on the mixed corners.</p>
+
+  <h2>Program</h2>
+  <p>From <code>code/lesson-04</code>, run <code>dotnet run</code>. The scalar trace and the matrix check both use η = 0.5 and the same initial θ. There is no random initialization.</p>
+  <p class="label">Program</p>
+  <pre><code>// Lesson 4. Backpropagation on XOR, scalar form and matrix form.
+// Run from this folder: dotnet run
+// Optional picture data: dotnet run -- --dump dump.txt
+
+using System.Globalization;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+// Negative zero prints as &quot;-0&quot;. Treat every zero as plain 0 so the steps stay readable.
+string F(double x) =&gt; (x == 0 ? 0 : x).ToString(&quot;0.######&quot;, CultureInfo.InvariantCulture);
+string F6(double x) =&gt; (x == 0 ? 0 : x).ToString(&quot;0.000000&quot;, CultureInfo.InvariantCulture);
+
+const double LearningRate = 0.5;
+const int Epochs = 100;
+
+// Four XOR examples. The first row is the one we update by hand.
+double[] input1 = [1, 0, 0, 1];
+double[] input2 = [0, 1, 0, 1];
+double[] target = [1, 1, 0, 0];
+
+double Relu(double z) =&gt; z &gt; 0 ? z : 0;
+double ReluSlope(double z) =&gt; z &gt; 0 ? 1 : 0;
+
+// Initial weights. Chosen so the first update uses short decimals.
+double w00 = 0.5, w01 = 0.5, b0 = 0.5;
+double w10 = -0.5, w11 = 0.5, b1 = 1;
+double v0 = 0.5, v1 = 0.5, bOut = 0;
+
+double start00 = w00, start01 = w01, startb0 = b0;
+double start10 = w10, start11 = w11, startb1 = b1;
+double startv0 = v0, startv1 = v1, startbOut = bOut;
+
+Console.WriteLine(&quot;Initial weights&quot;);
+Console.WriteLine(&quot;  hidden 0: w1 = &quot; + F(w00) + &quot;, w2 = &quot; + F(w01) + &quot;, bias = &quot; + F(b0));
+Console.WriteLine(&quot;  hidden 1: w1 = &quot; + F(w10) + &quot;, w2 = &quot; + F(w11) + &quot;, bias = &quot; + F(b1));
+Console.WriteLine(&quot;  output:   v0 = &quot; + F(v0) + &quot;, v1 = &quot; + F(v1) + &quot;, bias = &quot; + F(bOut));
+Console.WriteLine(&quot;  learning rate = &quot; + F(LearningRate));
+
+Console.WriteLine(&quot;One update on input (1, 0), target 1&quot;);
+double x1 = 1;
+double x2 = 0;
+double t = 1;
+
+double prod00 = w00 * x1;
+double prod01 = w01 * x2;
+double z0 = prod00 + prod01 + b0;
+double a0 = Relu(z0);
+double prod10 = w10 * x1;
+double prod11 = w11 * x2;
+double z1 = prod10 + prod11 + b1;
+double a1 = Relu(z1);
+double term0 = v0 * a0;
+double term1 = v1 * a1;
+double y = term0 + term1 + bOut;
+double diff = y - t;
+double square = diff * diff;
+double loss = 0.5 * square;
+
+Console.WriteLine(&quot;  forward, hidden 0&quot;);
+Console.WriteLine(&quot;    &quot; + F(w00) + &quot; * &quot; + F(x1) + &quot; = &quot; + F(prod00));
+Console.WriteLine(&quot;    &quot; + F(w01) + &quot; * &quot; + F(x2) + &quot; = &quot; + F(prod01));
+Console.WriteLine(&quot;    z0 = &quot; + F(prod00) + &quot; + &quot; + F(prod01) + &quot; + &quot; + F(b0) + &quot; = &quot; + F(z0));
+Console.WriteLine(&quot;    ReLU slope = &quot; + F(ReluSlope(z0)));
+Console.WriteLine(&quot;    a0 = ReLU(z0) = &quot; + F(a0));
+Console.WriteLine(&quot;  forward, hidden 1&quot;);
+Console.WriteLine(&quot;    &quot; + F(w10) + &quot; * &quot; + F(x1) + &quot; = &quot; + F(prod10));
+Console.WriteLine(&quot;    &quot; + F(w11) + &quot; * &quot; + F(x2) + &quot; = &quot; + F(prod11));
+Console.WriteLine(&quot;    z1 = &quot; + F(prod10) + &quot; + &quot; + F(prod11) + &quot; + &quot; + F(b1) + &quot; = &quot; + F(z1));
+Console.WriteLine(&quot;    ReLU slope = &quot; + F(ReluSlope(z1)));
+Console.WriteLine(&quot;    a1 = ReLU(z1) = &quot; + F(a1));
+Console.WriteLine(&quot;  forward, output&quot;);
+Console.WriteLine(&quot;    &quot; + F(v0) + &quot; * &quot; + F(a0) + &quot; = &quot; + F(term0));
+Console.WriteLine(&quot;    &quot; + F(v1) + &quot; * &quot; + F(a1) + &quot; = &quot; + F(term1));
+Console.WriteLine(&quot;    y = &quot; + F(term0) + &quot; + &quot; + F(term1) + &quot; + &quot; + F(bOut) + &quot; = &quot; + F(y));
+Console.WriteLine(&quot;  loss&quot;);
+Console.WriteLine(&quot;    prediction - target = &quot; + F(y) + &quot; - &quot; + F(t) + &quot; = &quot; + F(diff));
+Console.WriteLine(&quot;    square = &quot; + F(square));
+Console.WriteLine(&quot;    loss = 0.5 * &quot; + F(square) + &quot; = &quot; + F(loss));
+
+double slopeOut = diff;
+double slope0 = ReluSlope(z0);
+double slope1 = ReluSlope(z1);
+double d0 = slopeOut * v0 * slope0;
+double d1 = slopeOut * v1 * slope1;
+double g00 = d0 * x1;
+double g01 = d0 * x2;
+double gb0 = d0;
+double g10 = d1 * x1;
+double g11 = d1 * x2;
+double gb1 = d1;
+double gv0 = slopeOut * a0;
+double gv1 = slopeOut * a1;
+double gbOut = slopeOut;
+
+Console.WriteLine(&quot;  slopes&quot;);
+Console.WriteLine(&quot;    dL/dy = &quot; + F(slopeOut));
+Console.WriteLine(&quot;    delta0 = &quot; + F(slopeOut) + &quot; * &quot; + F(v0) + &quot; * &quot; + F(slope0) + &quot; = &quot; + F(d0));
+Console.WriteLine(&quot;    delta1 = &quot; + F(slopeOut) + &quot; * &quot; + F(v1) + &quot; * &quot; + F(slope1) + &quot; = &quot; + F(d1));
+Console.WriteLine(&quot;    slope of w00 = delta0 * x1 = &quot; + F(d0) + &quot; * &quot; + F(x1) + &quot; = &quot; + F(g00));
+Console.WriteLine(&quot;    slope of w01 = delta0 * x2 = &quot; + F(d0) + &quot; * &quot; + F(x2) + &quot; = &quot; + F(g01));
+Console.WriteLine(&quot;    slope of b0 = &quot; + F(gb0));
+Console.WriteLine(&quot;    slope of w10 = delta1 * x1 = &quot; + F(d1) + &quot; * &quot; + F(x1) + &quot; = &quot; + F(g10));
+Console.WriteLine(&quot;    slope of w11 = delta1 * x2 = &quot; + F(d1) + &quot; * &quot; + F(x2) + &quot; = &quot; + F(g11));
+Console.WriteLine(&quot;    slope of b1 = &quot; + F(gb1));
+Console.WriteLine(&quot;    slope of v0 = dL/dy * a0 = &quot; + F(slopeOut) + &quot; * &quot; + F(a0) + &quot; = &quot; + F(gv0));
+Console.WriteLine(&quot;    slope of v1 = dL/dy * a1 = &quot; + F(slopeOut) + &quot; * &quot; + F(a1) + &quot; = &quot; + F(gv1));
+Console.WriteLine(&quot;    slope of output bias = &quot; + F(gbOut));
+
+double StepWeight(double old, double slope)
+{
+    double change = LearningRate * slope;
+    return old - change;
+}
+
+double n00 = StepWeight(w00, g00);
+double n01 = StepWeight(w01, g01);
+double nb0 = StepWeight(b0, gb0);
+double n10 = StepWeight(w10, g10);
+double n11 = StepWeight(w11, g11);
+double nb1 = StepWeight(b1, gb1);
+double nv0 = StepWeight(v0, gv0);
+double nv1 = StepWeight(v1, gv1);
+double nbOut = StepWeight(bOut, gbOut);
+
+void ShowUpdate(string name, double old, double slope, double updated)
+{
+    double change = LearningRate * slope;
+    Console.WriteLine(&quot;    &quot; + name);
+    Console.WriteLine(&quot;      old = &quot; + F(old));
+    Console.WriteLine(&quot;      learning rate * slope = &quot; + F(LearningRate) + &quot; * &quot; + F(slope) + &quot; = &quot; + F(change));
+    Console.WriteLine(&quot;      new = &quot; + F(old) + &quot; - (&quot; + F(change) + &quot;) = &quot; + F(updated));
+}
+
+Console.WriteLine(&quot;  updates&quot;);
+ShowUpdate(&quot;w00&quot;, w00, g00, n00);
+ShowUpdate(&quot;w01&quot;, w01, g01, n01);
+ShowUpdate(&quot;b0&quot;, b0, gb0, nb0);
+ShowUpdate(&quot;w10&quot;, w10, g10, n10);
+ShowUpdate(&quot;w11&quot;, w11, g11, n11);
+ShowUpdate(&quot;b1&quot;, b1, gb1, nb1);
+ShowUpdate(&quot;v0&quot;, v0, gv0, nv0);
+ShowUpdate(&quot;v1&quot;, v1, gv1, nv1);
+ShowUpdate(&quot;output bias&quot;, bOut, gbOut, nbOut);
+
+// Train from the original weights. The first example repeats the hand update.
+w00 = start00; w01 = start01; b0 = startb0;
+w10 = start10; w11 = start11; b1 = startb1;
+v0 = startv0; v1 = startv1; bOut = startbOut;
+
+var twoLoss = new List&lt;double&gt;();
+bool firstMatched = false;
+
+Console.WriteLine(&quot;Training two hidden neurons&quot;);
+Console.WriteLine(&quot;  epochs = &quot; + Epochs);
+for (int epoch = 0; epoch &lt; Epochs; epoch++)
+{
+    double total = 0;
+    for (int n = 0; n &lt; 4; n++)
+    {
+        double xx1 = input1[n];
+        double xx2 = input2[n];
+        double tt = target[n];
+        double zz0 = w00 * xx1 + w01 * xx2 + b0;
+        double aa0 = Relu(zz0);
+        double zz1 = w10 * xx1 + w11 * xx2 + b1;
+        double aa1 = Relu(zz1);
+        double yy = v0 * aa0 + v1 * aa1 + bOut;
+        double err = yy - tt;
+        total += 0.5 * err * err;
+
+        double dd0 = err * v0 * ReluSlope(zz0);
+        double dd1 = err * v1 * ReluSlope(zz1);
+        double sg00 = dd0 * xx1;
+        double sg01 = dd0 * xx2;
+        double sg10 = dd1 * xx1;
+        double sg11 = dd1 * xx2;
+        double sgv0 = err * aa0;
+        double sgv1 = err * aa1;
+
+        w00 -= LearningRate * sg00;
+        w01 -= LearningRate * sg01;
+        b0 -= LearningRate * dd0;
+        w10 -= LearningRate * sg10;
+        w11 -= LearningRate * sg11;
+        b1 -= LearningRate * dd1;
+        v0 -= LearningRate * sgv0;
+        v1 -= LearningRate * sgv1;
+        bOut -= LearningRate * err;
+
+        if (epoch == 0 &amp;&amp; n == 0)
+        {
+            firstMatched =
+                w00 == n00 &amp;&amp; w01 == n01 &amp;&amp; b0 == nb0 &amp;&amp;
+                w10 == n10 &amp;&amp; w11 == n11 &amp;&amp; b1 == nb1 &amp;&amp;
+                v0 == nv0 &amp;&amp; v1 == nv1 &amp;&amp; bOut == nbOut;
+        }
+    }
+
+    twoLoss.Add(total / 4.0);
+}
+
+Console.WriteLine(&quot;  first training update matches the hand update: &quot; + (firstMatched ? &quot;yes&quot; : &quot;no&quot;));
+for (int epoch = 0; epoch &lt; Epochs; epoch++)
+{
+    if (epoch &lt; 6 || epoch % 10 == 0 || epoch == Epochs - 1)
+    {
+        Console.WriteLine(&quot;  epoch &quot; + epoch + &quot;  average loss &quot; + F6(twoLoss[epoch]));
+    }
+}
+
+Console.WriteLine(&quot;Final weights&quot;);
+Console.WriteLine(&quot;  hidden 0: w1 = &quot; + F6(w00) + &quot;, w2 = &quot; + F6(w01) + &quot;, bias = &quot; + F6(b0));
+Console.WriteLine(&quot;  hidden 1: w1 = &quot; + F6(w10) + &quot;, w2 = &quot; + F6(w11) + &quot;, bias = &quot; + F6(b1));
+Console.WriteLine(&quot;  output:   v0 = &quot; + F6(v0) + &quot;, v1 = &quot; + F6(v1) + &quot;, bias = &quot; + F6(bOut));
+
+bool twoOk = true;
+Console.WriteLine(&quot;Final predictions (class 1 when prediction &gt;= 0.5)&quot;);
+for (int n = 0; n &lt; 4; n++)
+{
+    double xx1 = input1[n];
+    double xx2 = input2[n];
+    double zz0 = w00 * xx1 + w01 * xx2 + b0;
+    double aa0 = Relu(zz0);
+    double zz1 = w10 * xx1 + w11 * xx2 + b1;
+    double aa1 = Relu(zz1);
+    double yy = v0 * aa0 + v1 * aa1 + bOut;
+    int cls = yy &gt;= 0.5 ? 1 : 0;
+    int want = target[n] &gt;= 0.5 ? 1 : 0;
+    if (cls != want) twoOk = false;
+    Console.WriteLine(
+        &quot;  (&quot; + F(xx1) + &quot;, &quot; + F(xx2) + &quot;) target &quot; + F(target[n]) +
+        &quot;  prediction &quot; + F6(yy) +
+        &quot;  hidden &quot; + F6(aa0) + &quot; &quot; + F6(aa1) +
+        &quot;  class &quot; + cls);
+}
+Console.WriteLine(twoOk
+    ? &quot;All four XOR examples are correct.&quot;
+    : &quot;Training did not separate all four points.&quot;);
+
+// A single linear neuron, for the comparison curve. Smaller step, still no solution.
+double s1 = 0.5, s2 = 0.5, sb = 0.5;
+const double OneLearningRate = 0.1;
+var oneLoss = new List&lt;double&gt;();
+Console.WriteLine(&quot;Training one linear neuron&quot;);
+Console.WriteLine(&quot;  learning rate = &quot; + F(OneLearningRate));
+Console.WriteLine(&quot;  epochs = &quot; + Epochs);
+for (int epoch = 0; epoch &lt; Epochs; epoch++)
+{
+    double total = 0;
+    for (int n = 0; n &lt; 4; n++)
+    {
+        double yy = s1 * input1[n] + s2 * input2[n] + sb;
+        double err = yy - target[n];
+        total += 0.5 * err * err;
+        s1 -= OneLearningRate * err * input1[n];
+        s2 -= OneLearningRate * err * input2[n];
+        sb -= OneLearningRate * err;
+    }
+    oneLoss.Add(total / 4.0);
+}
+for (int epoch = 0; epoch &lt; Epochs; epoch++)
+{
+    if (epoch &lt; 6 || epoch % 10 == 0 || epoch == Epochs - 1)
+    {
+        Console.WriteLine(&quot;  epoch &quot; + epoch + &quot;  average loss &quot; + F6(oneLoss[epoch]));
+    }
+}
+Console.WriteLine(&quot;One-neuron predictions&quot;);
+bool oneOk = true;
+for (int n = 0; n &lt; 4; n++)
+{
+    double yy = s1 * input1[n] + s2 * input2[n] + sb;
+    int cls = yy &gt;= 0.5 ? 1 : 0;
+    int want = target[n] &gt;= 0.5 ? 1 : 0;
+    if (cls != want) oneOk = false;
+    Console.WriteLine(
+        &quot;  (&quot; + F(input1[n]) + &quot;, &quot; + F(input2[n]) + &quot;) target &quot; + F(target[n]) +
+        &quot;  prediction &quot; + F6(yy) + &quot;  class &quot; + cls);
+}
+Console.WriteLine(oneOk
+    ? &quot;The single neuron separated all four points.&quot;
+    : &quot;The single neuron did not learn XOR.&quot;);
+
+Console.WriteLine(&quot;Weight decay side calculation&quot;);
+double lambda = 0.1;
+double weight = 0.5;
+double penaltyGrad = lambda * weight;
+Console.WriteLine(&quot;  lambda = &quot; + F(lambda));
+Console.WriteLine(&quot;  w = &quot; + F(weight));
+Console.WriteLine(&quot;  lambda * w = &quot; + F(penaltyGrad));
+
+Console.WriteLine(&quot;Matrix form of the hand update&quot;);
+Matrix mW = Matrix.FromRows([0.5, 0.5], [-0.5, 0.5]);
+Matrix mX = Matrix.FromRows([1], [0]);
+Matrix mA = Matrix.FromRows([1], [0.5]);
+Matrix mV = Matrix.FromRows([0.5, 0.5]);
+Matrix mUp = Matrix.FromRows([-0.25]);
+Matrix mVGrad = mUp.Multiply(mA.Transpose());
+Matrix mDelta = mV.Transpose().Multiply(mUp);
+Matrix mWGrad = mDelta.Multiply(mX.Transpose());
+Console.WriteLine(&quot;  dV = &quot; + F(mVGrad.At(0, 0)) + &quot;  &quot; + F(mVGrad.At(0, 1)));
+Console.WriteLine(&quot;  delta = &quot; + F(mDelta.At(0, 0)) + &quot;  &quot; + F(mDelta.At(1, 0)));
+Console.WriteLine(&quot;  dW row 0 = &quot; + F(mWGrad.At(0, 0)) + &quot;  &quot; + F(mWGrad.At(0, 1)));
+Console.WriteLine(&quot;  dW row 1 = &quot; + F(mWGrad.At(1, 0)) + &quot;  &quot; + F(mWGrad.At(1, 1)));
+Matrix mNew = mW.Subtract(mWGrad.Scale(0.5));
+Console.WriteLine(&quot;  new W row 0 = &quot; + F(mNew.At(0, 0)) + &quot;  &quot; + F(mNew.At(0, 1)));
+Console.WriteLine(&quot;  new W row 1 = &quot; + F(mNew.At(1, 0)) + &quot;  &quot; + F(mNew.At(1, 1)));
+bool matrixMatch = mVGrad.At(0, 0) == -0.25 &amp;&amp; mVGrad.At(0, 1) == -0.125
+    &amp;&amp; mDelta.At(0, 0) == -0.125 &amp;&amp; mDelta.At(1, 0) == -0.125
+    &amp;&amp; mNew.At(0, 0) == 0.5625 &amp;&amp; mNew.At(1, 0) == -0.4375;
+Console.WriteLine(&quot;  matrix form matches the scalar update: &quot; + (matrixMatch ? &quot;yes&quot; : &quot;no&quot;));
+
+string? dumpPath = null;
+for (int i = 0; i &lt; args.Length; i++)
+{
+    if (args[i] == &quot;--dump&quot; &amp;&amp; i + 1 &lt; args.Length)
+    {
+        dumpPath = args[i + 1];
+    }
+}
+
+if (dumpPath is not null)
+{
+    var lines = new List&lt;string&gt;();
+    lines.Add(&quot;TWO&quot;);
+    foreach (double value in twoLoss) lines.Add(F6(value));
+    lines.Add(&quot;ONE&quot;);
+    foreach (double value in oneLoss) lines.Add(F6(value));
+    lines.Add(&quot;WEIGHTS&quot;);
+    lines.Add(F6(w00) + &quot; &quot; + F6(w01) + &quot; &quot; + F6(b0));
+    lines.Add(F6(w10) + &quot; &quot; + F6(w11) + &quot; &quot; + F6(b1));
+    lines.Add(F6(v0) + &quot; &quot; + F6(v1) + &quot; &quot; + F6(bOut));
+    const int cells = 31;
+    lines.Add(&quot;GRID &quot; + cells);
+    for (int row = 0; row &lt; cells; row++)
+    {
+        double xx2 = -0.25 + (1.5 * row / (cells - 1));
+        var rowText = new List&lt;string&gt;();
+        for (int col = 0; col &lt; cells; col++)
+        {
+            double xx1 = -0.25 + (1.5 * col / (cells - 1));
+            double aa0 = Relu(w00 * xx1 + w01 * xx2 + b0);
+            double aa1 = Relu(w10 * xx1 + w11 * xx2 + b1);
+            double yy = v0 * aa0 + v1 * aa1 + bOut;
+            rowText.Add(F6(yy));
+        }
+        lines.Add(string.Join(&quot; &quot;, rowText));
+    }
+    File.WriteAllLines(dumpPath, lines);
+    Console.WriteLine(&quot;Wrote &quot; + dumpPath);
+}</code></pre>
+  <p class="label">Expected output</p>
+  <pre class="out"><code>Initial weights
+  hidden 0: w1 = 0.5, w2 = 0.5, bias = 0.5
+  hidden 1: w1 = -0.5, w2 = 0.5, bias = 1
+  output:   v0 = 0.5, v1 = 0.5, bias = 0
+  learning rate = 0.5
+One update on input (1, 0), target 1
+  forward, hidden 0
+    0.5 * 1 = 0.5
+    0.5 * 0 = 0
+    z0 = 0.5 + 0 + 0.5 = 1
+    ReLU slope = 1
+    a0 = ReLU(z0) = 1
+  forward, hidden 1
+    -0.5 * 1 = -0.5
+    0.5 * 0 = 0
+    z1 = -0.5 + 0 + 1 = 0.5
+    ReLU slope = 1
+    a1 = ReLU(z1) = 0.5
+  forward, output
+    0.5 * 1 = 0.5
+    0.5 * 0.5 = 0.25
+    y = 0.5 + 0.25 + 0 = 0.75
+  loss
+    prediction - target = 0.75 - 1 = -0.25
+    square = 0.0625
+    loss = 0.5 * 0.0625 = 0.03125
+  slopes
+    dL/dy = -0.25
+    delta0 = -0.25 * 0.5 * 1 = -0.125
+    delta1 = -0.25 * 0.5 * 1 = -0.125
+    slope of w00 = delta0 * x1 = -0.125 * 1 = -0.125
+    slope of w01 = delta0 * x2 = -0.125 * 0 = 0
+    slope of b0 = -0.125
+    slope of w10 = delta1 * x1 = -0.125 * 1 = -0.125
+    slope of w11 = delta1 * x2 = -0.125 * 0 = 0
+    slope of b1 = -0.125
+    slope of v0 = dL/dy * a0 = -0.25 * 1 = -0.25
+    slope of v1 = dL/dy * a1 = -0.25 * 0.5 = -0.125
+    slope of output bias = -0.25
+  updates
+    w00
+      old = 0.5
+      learning rate * slope = 0.5 * -0.125 = -0.0625
+      new = 0.5 - (-0.0625) = 0.5625
+    w01
+      old = 0.5
+      learning rate * slope = 0.5 * 0 = 0
+      new = 0.5 - (0) = 0.5
+    b0
+      old = 0.5
+      learning rate * slope = 0.5 * -0.125 = -0.0625
+      new = 0.5 - (-0.0625) = 0.5625
+    w10
+      old = -0.5
+      learning rate * slope = 0.5 * -0.125 = -0.0625
+      new = -0.5 - (-0.0625) = -0.4375
+    w11
+      old = 0.5
+      learning rate * slope = 0.5 * 0 = 0
+      new = 0.5 - (0) = 0.5
+    b1
+      old = 1
+      learning rate * slope = 0.5 * -0.125 = -0.0625
+      new = 1 - (-0.0625) = 1.0625
+    v0
+      old = 0.5
+      learning rate * slope = 0.5 * -0.25 = -0.125
+      new = 0.5 - (-0.125) = 0.625
+    v1
+      old = 0.5
+      learning rate * slope = 0.5 * -0.125 = -0.0625
+      new = 0.5 - (-0.0625) = 0.5625
+    output bias
+      old = 0
+      learning rate * slope = 0.5 * -0.25 = -0.125
+      new = 0 - (-0.125) = 0.125
+Training two hidden neurons
+  epochs = 100
+  first training update matches the hand update: yes
+  epoch 0  average loss 0.071063
+  epoch 1  average loss 0.259226
+  epoch 2  average loss 0.343733
+  epoch 3  average loss 0.388939
+  epoch 4  average loss 0.298349
+  epoch 5  average loss 0.245805
+  epoch 10  average loss 0.209277
+  epoch 20  average loss 0.136824
+  epoch 30  average loss 0.000705
+  epoch 40  average loss 0.000061
+  epoch 50  average loss 0.000002
+  epoch 60  average loss 0.000000
+  epoch 70  average loss 0.000000
+  epoch 80  average loss 0.000000
+  epoch 90  average loss 0.000000
+  epoch 99  average loss 0.000000
+Final weights
+  hidden 0: w1 = 0.997442, w2 = -1.021302, bias = -0.079208
+  hidden 1: w1 = -0.985339, w2 = 0.991706, bias = -0.058464
+  output:   v0 = 1.089046, v1 = 1.071534, bias = 0.000000
+Final predictions (class 1 when prediction &gt;= 0.5)
+  (1, 0) target 1  prediction 1.000000  hidden 0.918234 0.000000  class 1
+  (0, 1) target 1  prediction 1.000001  hidden 0.000000 0.933242  class 1
+  (0, 0) target 0  prediction 0.000000  hidden 0.000000 0.000000  class 0
+  (1, 1) target 0  prediction 0.000000  hidden 0.000000 0.000000  class 0
+All four XOR examples are correct.
+Training one linear neuron
+  learning rate = 0.1
+  epochs = 100
+  epoch 0  average loss 0.294063
+  epoch 1  average loss 0.196478
+  epoch 2  average loss 0.178515
+  epoch 3  average loss 0.175547
+  epoch 4  average loss 0.174504
+  epoch 5  average loss 0.173270
+  epoch 10  average loss 0.165996
+  epoch 20  average loss 0.158604
+  epoch 30  average loss 0.156074
+  epoch 40  average loss 0.155102
+  epoch 50  average loss 0.154689
+  epoch 60  average loss 0.154500
+  epoch 70  average loss 0.154410
+  epoch 80  average loss 0.154365
+  epoch 90  average loss 0.154343
+  epoch 99  average loss 0.154333
+One-neuron predictions
+  (1, 0) target 1  prediction 0.444366  class 0
+  (0, 1) target 1  prediction 0.388789  class 0
+  (0, 0) target 0  prediction 0.444053  class 0
+  (1, 1) target 0  prediction 0.389103  class 0
+The single neuron did not learn XOR.
+Weight decay side calculation
+  lambda = 0.1
+  w = 0.5
+  lambda * w = 0.05
+Matrix form of the hand update
+  dV = -0.25  -0.125
+  delta = -0.125  -0.125
+  dW row 0 = -0.125  0
+  dW row 1 = -0.125  0
+  new W row 0 = 0.5625  0.5
+  new W row 1 = -0.4375  0.5
+  matrix form matches the scalar update: yes</code></pre>
+
+  <h2>Recap</h2>
+  <div class="recap">
+    <ul>
+      <li>XOR is not linearly separable. Two ReLU units are enough.</li>
+      <li>\(L = \tfrac{1}{2}(y-t)^2\) has \(\partial L/\partial y = y - t\). On this example that is \(-0.25\), and \(L = 0.03125\).</li>
+      <li>δ is \(\partial L/\partial z\). It moves backward by the chain rule. The hidden Jacobian here is the identity.</li>
+      <li>The step is \(\theta \leftarrow \theta - \eta \nabla_\theta L\) with η = 0.5. Then \(w_{00}\) goes from 0.5 to 0.5625.</li>
+      <li>μ is the mean loss. It reaches 0 for the two-unit net and sticks near 0.154 for one affine unit.</li>
+    </ul>
+  </div>
+
+  <h2>Practice</h2>
+  <div class="practice">
+    <ol>
+      <li>
+        <p>With the initial XOR weights, what is \(y\) at \((0,0)\)?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>Hidden pre-activations: \(0.5\) and \(1\). Activations: \(0.5\) and \(1\). \(y = 0.5 \times 0.5 + 0.5 \times 1 = 0.75\). The target is 0, so this point is badly wrong at initialization. Training fixes it.</p>
+        </details>
+      </li>
+      <li>
+        <p>A weight is 0.4, its partial is \(-0.2\), and η = 0.5. What is the updated weight?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(0.4 - 0.5 \times (-0.2) = 0.4 + 0.1 = 0.5\).</p>
+        </details>
+      </li>
+      <li>
+        <p>With λ = 0.2 and \(w = -1\), what is the weight-decay contribution to \(\partial L/\partial w\)?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(\lambda w = 0.2 \times (-1) = -0.2\). The penalty pulls the weight toward 0, so the partial is negative when the weight is negative.</p>
+        </details>
+      </li>
+    </ol>
+  </div>
+  <div class="notebook">
+    <p><strong>Notebook.</strong> <a href="notebooks/04-backprop.ipynb" download>04-backprop.ipynb</a>. Polyglot Notebooks, .NET (C#) kernel.</p>
+  </div>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="03-matrices.html"><small>Previous</small>Matrices</a>
+    <a class="next" href="05-language-model.html"><small>Next</small>Language model</a>
+  </nav>
+</main>
+<footer class="site">
+  <p><a href="index.html">Lessons</a> · <a href="notation.html">Notation</a> · <a href="glossary.html">Glossary</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>

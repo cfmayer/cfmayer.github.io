@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notation and Greek letters · How language models learn</title>
+<meta name="description" content="Pronunciation and meaning of the Greek letters and symbols used in the course.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="notation.html" aria-current="page">Notation</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Reference</p>
+  <h1>Notation and Greek letters</h1>
+  <p>Each lesson explains a letter again the first time that lesson uses it. This page is the collected list. Hover a letter anywhere in the course for the same reminder.</p>
+
+  <h2>Latin conventions</h2>
+  <ul>
+    <li>A bold lowercase letter is a vector: \(\mathbf{x}\), \(\mathbf{w}\).</li>
+    <li>A bold capital is a matrix: \(\mathbf{W}\).</li>
+    <li>An italic letter is a scalar: \(z\), \(b\), \(y\).</li>
+    <li>A superscript \((l)\) is the layer index. A subscript \(i\) is a component.</li>
+    <li>\(\mathbf{W}^\top\) is the transpose. Rows become columns.</li>
+  </ul>
+
+  <h2 id="greek">Greek letters</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Letter</th><th>Name</th><th>Say it</th><th>In this course</th></tr></thead>
+      <tbody>
+        <tr><td>α</td><td>alpha</td><td>AL-fuh</td><td>The leak in leaky ReLU. Negative inputs are multiplied by α.</td></tr>
+        <tr><td>β</td><td>beta</td><td>BAY-tuh</td><td>Softmax temperature. Scores are divided by β before the exponential.</td></tr>
+        <tr><td>δ</td><td>delta</td><td>DEL-tuh</td><td>An error signal: the partial of the loss with respect to a pre-activation.</td></tr>
+        <tr><td>ε</td><td>epsilon</td><td>EP-suh-lon</td><td>A small positive step, used in a finite-difference check.</td></tr>
+        <tr><td>η</td><td>eta</td><td>AY-tuh</td><td>The learning rate. The step is η times the gradient.</td></tr>
+        <tr><td>θ</td><td>theta</td><td>THAY-tuh</td><td>The parameters as one object: every weight and bias.</td></tr>
+        <tr><td>λ</td><td>lambda</td><td>LAM-duh</td><td>The weight-decay coefficient in \(\frac{\lambda}{2}\lVert\theta\rVert^2\).</td></tr>
+        <tr><td>μ</td><td>mu</td><td>MYOO</td><td>A mean. μ of the loss is the average loss on a batch.</td></tr>
+        <tr><td>σ</td><td>sigma</td><td>SIG-muh</td><td>The sigmoid function. Lowercase only.</td></tr>
+        <tr><td>Σ</td><td>capital sigma</td><td>SIG-muh</td><td>Summation. Not sigmoid.</td></tr>
+        <tr><td>φ</td><td>phi</td><td>FYE or FEE</td><td>A generic activation. This course says “fye”.</td></tr>
+        <tr><td>∂</td><td>partial</td><td>PAR-shul</td><td>A partial derivative. One input changes; the others stay fixed. Not a Greek letter, but it sits in the same formulas.</td></tr>
+        <tr><td>∇</td><td>nabla</td><td>NAB-luh</td><td>The gradient: the vector of all partial derivatives.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sigma">Capital sigma is not sigmoid</h2>
+  <p><abbr title="capital sigma, SIG-muh, summation">Σ</abbr> adds terms. The index under it says what runs.</p>
+  \[
+  z = \sum_{i=1}^{n} w_i x_i + b
+  \]
+  <p><abbr title="sigma, SIG-muh, the sigmoid function">σ</abbr> is a function from one number to one number.</p>
+  \[
+  \sigma(z) = \frac{1}{1+e^{-z}}
+  \]
+  <p>Same spoken name. Different symbol, different job. The case is the distinction.</p>
+
+  <h2>Where each letter is introduced</h2>
+  <ul>
+    <li><a href="01-neuron.html">Lesson 1</a>: Σ, σ, φ, θ, ∂, ε, α.</li>
+    <li><a href="02-layers.html">Lesson 2</a>: the same letters, now with a layer index.</li>
+    <li><a href="03-matrices.html">Lesson 3</a>: Σ inside a matrix product, θ as a count of entries.</li>
+    <li><a href="04-backprop.html">Lesson 4</a>: δ, η, ∇, λ, μ, and a Jacobian.</li>
+    <li><a href="05-language-model.html">Lesson 5</a>: β, and Σ inside softmax.</li>
+  </ul>
+</main>
+<footer class="site">
+  <p><a href="index.html">Lessons</a> · <a href="glossary.html">Glossary</a> · <a href="../index.html">Site home</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>
