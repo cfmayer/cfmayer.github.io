@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5: A tiny language model · How language models learn</title>
+<meta name="description" content="Tokens, one-hot vectors, embeddings, softmax, and cross-entropy, then one hand-worked training step and a C# model that writes the cat sat.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Lesson 5</p>
+  <h1>A tiny language model</h1>
+  <p class="lede">A language model guesses the next token. This one knows four words. Every weight fits on one page, and you can update them by hand.</p>
+  <nav class="crumbs" aria-label="Lessons">
+    <a href="00-programs.html">0</a>
+    <a href="01-arithmetic.html">1</a>
+    <a href="02-neuron.html">2</a>
+    <a href="03-layers.html">3</a>
+    <a href="04-xor.html">4</a>
+    <a href="05-language-model.html" aria-current="page">5</a>
+    <a href="06-matrices.html">6</a>
+  </nav>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="04-xor.html"><small>Previous</small>Learning XOR</a>
+    <a class="next" href="06-matrices.html"><small>Next</small>Matrices and layers</a>
+  </nav>
+
+  <h2 id="model">Guessing the next word</h2>
+  <p class="def" id="token"><strong>Token.</strong> A token is one item from the list of things the model knows. In this lesson, each token is a whole word.</p>
+  <p class="def"><strong>Vocabulary.</strong> The vocabulary is the full list of tokens. Ours has four words.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Index</th><th>Word</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>the</td></tr>
+        <tr><td>1</td><td>cat</td></tr>
+        <tr><td>2</td><td>dog</td></tr>
+        <tr><td>3</td><td>sat</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="def"><strong>Language model.</strong> A language model, given the tokens so far, gives a probability for each possible next token.</p>
+  <p class="def"><strong>Next-token prediction.</strong> Next-token prediction is the training task: look at one token, and learn to guess the token that follows it.</p>
+  <p class="def"><strong>Probability.</strong> A probability is a number from 0 to 1. Across all next tokens, the probabilities add up to 1.</p>
+  <p>The training sentences are three copies of "the cat sat" and one copy of "the dog sat". From them we get eight pairs:</p>
+  <ul>
+    <li>the → cat, three times</li>
+    <li>cat → sat, three times</li>
+    <li>the → dog, once</li>
+    <li>dog → sat, once</li>
+  </ul>
+  <p>"the" is followed by cat most of the time, and by dog once. "cat" and "dog" are always followed by sat. That is the whole language.</p>
+
+  <h2 id="one-hot">A one-hot vector picks a row</h2>
+  <p class="def"><strong>One-hot vector.</strong> A one-hot vector is a list that is 0 in every slot except one slot, which is 1. The 1 marks the chosen token.</p>
+  <p>Cat is index 1, so its one-hot vector is 0, 1, 0, 0.</p>
+  <p class="def" id="embedding"><strong>Embedding.</strong> An embedding is a short list of numbers that stands for a token. Each word has two numbers. The four rows are the embedding matrix. A matrix is a rectangle of numbers. <a href="06-matrices.html">Lesson 6</a> builds layers out of those rectangles. You only need the rectangle here.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Word</th><th>Number 0</th><th>Number 1</th></tr></thead>
+      <tbody>
+        <tr><td>the</td><td>0.1</td><td>0.2</td></tr>
+        <tr><td>cat</td><td>0.3</td><td>0.4</td></tr>
+        <tr><td>dog</td><td>0.5</td><td>0.6</td></tr>
+        <tr><td>sat</td><td>0.7</td><td>0.8</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Multiply the one-hot vector by each column, which means: scale each row by the matching one-hot entry, then add the rows.</p>
+  <ol>
+    <li>\(0 \times (0.1,\ 0.2) = (0,\ 0)\).</li>
+    <li>\(1 \times (0.3,\ 0.4) = (0.3,\ 0.4)\).</li>
+    <li>\(0 \times (0.5,\ 0.6) = (0,\ 0)\).</li>
+    <li>\(0 \times (0.7,\ 0.8) = (0,\ 0)\).</li>
+    <li>Add them: \((0.3,\ 0.4)\).</li>
+  </ol>
+  <p>The zeros wipe out every row except cat. A one-hot vector simply copies one row. That row is the embedding of the input token. Call it \(h = (0.3,\ 0.4)\).</p>
+
+  <h2 id="logit">Scores, also called logits</h2>
+  <p class="def"><strong>Logit.</strong> A logit is a score, before it becomes a probability. A bigger logit means a bigger probability. The logit itself may be any number, including a negative one. It is not yet a probability.</p>
+  <p>There is one score per vocabulary word. Each score is a weighted sum, the same pattern as a neuron with the identity activation. The output weights start as:</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Score for</th><th>Weight on \(h_0\)</th><th>Weight on \(h_1\)</th><th>Bias</th></tr></thead>
+      <tbody>
+        <tr><td>the</td><td>0.1</td><td>0</td><td>0</td></tr>
+        <tr><td>cat</td><td>0</td><td>0.1</td><td>0</td></tr>
+        <tr><td>dog</td><td>0.1</td><td>0.1</td><td>0</td></tr>
+        <tr><td>sat</td><td>0.2</td><td>0</td><td>0.1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>With \(h = (0.3,\ 0.4)\):</p>
+  <ol>
+    <li>the: \(0.1 \times 0.3 + 0 \times 0.4 + 0 = 0.03\).</li>
+    <li>cat: \(0 \times 0.3 + 0.1 \times 0.4 + 0 = 0.04\).</li>
+    <li>dog: \(0.1 \times 0.3 + 0.1 \times 0.4 + 0 = 0.03 + 0.04 = 0.07\).</li>
+    <li>sat: \(0.2 \times 0.3 + 0 \times 0.4 + 0.1 = 0.06 + 0.1 = 0.16\).</li>
+  </ol>
+  <p>Sat has the largest score. It is only a little larger. Softmax will turn that small lead into a small lead in probability.</p>
+
+  <h2 id="softmax">Softmax</h2>
+  <p class="def"><strong>Softmax.</strong> Softmax turns a list of scores into probabilities. Exponentiate each score, then divide by the sum. The results are positive, and they add up to 1.</p>
+  <p>Exponentiate means "raise \(e\) to that power." \(e\) is the same special number as in sigmoid, about 2.71828. If the scores are large, \(e\) to that power can overflow a computer. The fix is to subtract the biggest score from every score first. The probabilities stay the same, because you have factored the same multiplier out of every term. Our biggest score is 0.16.</p>
+  <ol>
+    <li>\(0.03 - 0.16 = -0.13\).</li>
+    <li>\(0.04 - 0.16 = -0.12\).</li>
+    <li>\(0.07 - 0.16 = -0.09\).</li>
+    <li>\(0.16 - 0.16 = 0\).</li>
+  </ol>
+  <p>Now raise \(e\) to each power. These values are printed to six decimals, and they match a calculator:</p>
+  <ol>
+    <li>\(e^{-0.13} = 0.878095\).</li>
+    <li>\(e^{-0.12} = 0.886920\).</li>
+    <li>\(e^{-0.09} = 0.913931\).</li>
+    <li>\(e^{0} = 1\).</li>
+  </ol>
+  <p>Add the printed values: \(0.878095 + 0.886920 + 0.913931 + 1 = 3.678946\). The program adds the unrounded powers and prints 3.678947. The last digit differs by one millionth. Use the program's sum, 3.678947, for the divisions. Each division then matches the printed probability exactly.</p>
+  <ol>
+    <li>\(P(\text{the}) = 0.878095 / 3.678947 = 0.238681\).</li>
+    <li>\(P(\text{cat}) = 0.886920 / 3.678947 = 0.241080\).</li>
+    <li>\(P(\text{dog}) = 0.913931 / 3.678947 = 0.248422\).</li>
+    <li>\(P(\text{sat}) = 1 / 3.678947 = 0.271817\).</li>
+  </ol>
+  <p>Check the sum: \(0.238681 + 0.241080 + 0.248422 + 0.271817 = 1.000000\).</p>
+  <figure class="fig">
+    <img src="figures/lm-flow.svg" alt="A vertical flow: token cat, one-hot 0, 1, 0, 0, embedding 0.3, 0.4, scores 0.03, 0.04, 0.07, 0.16, and softmax probabilities about 0.239, 0.241, 0.248, 0.272.">
+    <figcaption>One forward pass, from the token cat to four probabilities.</figcaption>
+  </figure>
+  <figure class="fig">
+    <img src="figures/softmax-before.svg" alt="Bar chart of four probabilities before training, after the token cat. The bars are nearly equal: about 0.24, 0.24, 0.25, and 0.27, with sat slightly tallest.">
+    <figcaption>Before training, the model is almost guessing evenly. Sat is only a little ahead.</figcaption>
+  </figure>
+
+  <h2 id="cross-entropy">Cross-entropy</h2>
+  <p class="def"><strong>Cross-entropy.</strong> Cross-entropy is the loss we use for probabilities. If the correct token has probability \(p\), the loss is \(-\ln p\).</p>
+  <p>\(\ln\) is the natural logarithm. It undoes \(e\). If \(e^{a} = p\), then \(\ln p = a\). A probability near 1 has a logarithm near 0, so the loss is near 0. A tiny probability has a large negative logarithm, so \(-\ln p\) is large. Being confidently wrong is expensive.</p>
+  <p>The target is sat, and \(P(\text{sat})\) prints as 0.271817. A calculator gives \(-\ln(0.271817) = 1.302626\). The program keeps more digits of the probability and prints the loss as 1.302627. We will follow the program. The two numbers agree until the last digit.</p>
+  <p>For a sense of scale: four equal probabilities would be 0.25 each, and \(-\ln(0.25) = \ln 4 = 1.386294\). Our loss, 1.302627, is a little better than a pure guess, because sat was slightly ahead.</p>
+
+  <h2>The slope of each score</h2>
+  <p>Softmax and cross-entropy have a slope that collapses to a simple form. For each score, the slope is the probability. For the correct token, subtract 1.</p>
+  <ol>
+    <li>the: \(0.238681\).</li>
+    <li>cat: \(0.241080\).</li>
+    <li>dog: \(0.248422\).</li>
+    <li>sat: \(0.271817 - 1 = -0.728183\).</li>
+  </ol>
+  <p>The correct token's slope is negative, so gradient descent will raise sat's score. The other slopes are positive, so those scores will fall. The four slopes add to zero: \(0.238681 + 0.241080 + 0.248422 - 0.728183 = 0\). That matches the idea that probabilities already sum to 1, and we subtracted 1 once.</p>
+
+  <h2>The slope of the embedding</h2>
+  <p>The cat embedding is the hidden vector \(h\). It affects every score. The chain rule adds a term for each score: slope of the score, times the output weight that multiplies this embedding number.</p>
+  <p>For the first embedding number, the four products are:</p>
+  <ol>
+    <li>the: \(0.238681 \times 0.100000 = 0.023868\).</li>
+    <li>cat: \(0.241080 \times 0.000000 = 0\).</li>
+    <li>dog: \(0.248422 \times 0.100000 = 0.024842\).</li>
+    <li>sat: \(-0.728183 \times 0.200000 = -0.145637\).</li>
+  </ol>
+  <p>Add the printed products: \(0.023868 + 0.024842 - 0.145637 = -0.096927\). The program adds the unrounded products and prints \(-0.096926\). Follow the program's sum.</p>
+  <p>The second embedding number's slope is 0.048950, from the same kind of sum in the program output.</p>
+
+  <h2>One full update</h2>
+  <p>The learning rate is 0.5. The rule is the same as in lesson 4: new = old − (learning rate × slope).</p>
+  <p>Cat's first embedding number:</p>
+  <ol>
+    <li>Change: \(0.5 \times -0.096926 = -0.048463\).</li>
+    <li>New value: \(0.300000 - (-0.048463) = 0.348463\).</li>
+  </ol>
+  <p>Cat's second embedding number, as a check: \(0.5 \times 0.048950 = 0.024475\), and \(0.400000 - 0.024475 = 0.375525\).</p>
+  <p>An output weight's slope is (slope of that score) times (the embedding number it multiplies). The bias slope is just the score slope. The program prints old, slope, change, and new for all 20 parameters. Here are the rows. A slope of 0 means the parameter does not move on this example.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Parameter</th><th>Old</th><th>Slope</th><th>Change</th><th>New</th></tr></thead>
+      <tbody>
+        <tr><td>E the 0</td><td>0.100000</td><td>0</td><td>0</td><td>0.100000</td></tr>
+        <tr><td>E the 1</td><td>0.200000</td><td>0</td><td>0</td><td>0.200000</td></tr>
+        <tr><td>E cat 0</td><td>0.300000</td><td>−0.096926</td><td>−0.048463</td><td>0.348463</td></tr>
+        <tr><td>E cat 1</td><td>0.400000</td><td>0.048950</td><td>0.024475</td><td>0.375525</td></tr>
+        <tr><td>E dog 0</td><td>0.500000</td><td>0</td><td>0</td><td>0.500000</td></tr>
+        <tr><td>E dog 1</td><td>0.600000</td><td>0</td><td>0</td><td>0.600000</td></tr>
+        <tr><td>E sat 0</td><td>0.700000</td><td>0</td><td>0</td><td>0.700000</td></tr>
+        <tr><td>E sat 1</td><td>0.800000</td><td>0</td><td>0</td><td>0.800000</td></tr>
+        <tr><td>W the 0</td><td>0.100000</td><td>0.071604</td><td>0.035802</td><td>0.064198</td></tr>
+        <tr><td>W the 1</td><td>0.000000</td><td>0.095472</td><td>0.047736</td><td>−0.047736</td></tr>
+        <tr><td>b the</td><td>0.000000</td><td>0.238681</td><td>0.119341</td><td>−0.119341</td></tr>
+        <tr><td>W cat 0</td><td>0.000000</td><td>0.072324</td><td>0.036162</td><td>−0.036162</td></tr>
+        <tr><td>W cat 1</td><td>0.100000</td><td>0.096432</td><td>0.048216</td><td>0.051784</td></tr>
+        <tr><td>b cat</td><td>0.000000</td><td>0.241080</td><td>0.120540</td><td>−0.120540</td></tr>
+        <tr><td>W dog 0</td><td>0.100000</td><td>0.074527</td><td>0.037263</td><td>0.062737</td></tr>
+        <tr><td>W dog 1</td><td>0.100000</td><td>0.099369</td><td>0.049684</td><td>0.050316</td></tr>
+        <tr><td>b dog</td><td>0.000000</td><td>0.248422</td><td>0.124211</td><td>−0.124211</td></tr>
+        <tr><td>W sat 0</td><td>0.200000</td><td>−0.218455</td><td>−0.109227</td><td>0.309227</td></tr>
+        <tr><td>W sat 1</td><td>0.000000</td><td>−0.291273</td><td>−0.145637</td><td>0.145637</td></tr>
+        <tr><td>b sat</td><td>0.100000</td><td>−0.728183</td><td>−0.364092</td><td>0.464092</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Only cat's embedding row moved. The input was cat, so the one-hot vector multiplied every other row by 0. Sat's row is still 0.7 and 0.8. Sat was the target, which changes the output weights for sat. It does not change sat's embedding, because sat was not the input.</p>
+  <p>One output row, so you can see the sign. Sat's bias slope is −0.728183. The change is \(0.5 \times -0.728183 = -0.3640915\), which the program prints as −0.364092. The new bias is \(0.100000 - (-0.364092) = 0.464092\). The bias of the correct token went up, which raises that token's score next time.</p>
+
+  <h2>Training, then writing a sentence</h2>
+  <p>The trainer starts again from the original weights. It does not continue from the single update above. Each epoch walks the eight pairs, in the order the sentences are written, and updates after every pair. There are 40 epochs. The learning rate stays 0.5.</p>
+  <p>The loss starts at 1.355006 and falls quickly, then levels off. Epoch 10 is 0.335829. Epoch 39 is 0.303950.</p>
+  <figure class="fig">
+    <img src="figures/lm-loss.svg" alt="A falling loss curve from about 1.36 down toward 0.30 over 40 epochs. A dashed gold line marks a floor at 0.281.">
+    <figcaption>Average cross-entropy. The dashed line is the lowest loss this data allows.</figcaption>
+  </figure>
+  <p>Why is there a floor above zero? "cat" and "dog" are always followed by "sat", so those pairs can reach loss 0. "the" is followed by cat three times and dog once. A perfect model says \(P(\text{cat}) = 0.75\) and \(P(\text{dog}) = 0.25\) after "the".</p>
+  <ol>
+    <li>\(-\ln(0.75) = 0.287682\). That is the loss on each "the → cat" pair.</li>
+    <li>\(-\ln(0.25) = 1.386294\). That is the loss on the one "the → dog" pair.</li>
+    <li>Three cat pairs plus one dog pair: \(3 \times 0.287682 + 1.386294 = 2.249340\).</li>
+    <li>Eight pairs in the epoch, and the other four can cost 0. Average: \(2.249340 / 8 = 0.281168\).</li>
+  </ol>
+  <p>Epoch 39's loss, 0.303950, is close to that floor. More epochs would shave a little more. The loss cannot reach 0, because one context has two legal next words.</p>
+  <figure class="fig">
+    <img src="figures/softmax-after.svg" alt="Two bar charts after training. After the, cat is about 0.63 and dog is about 0.36. After cat, sat is about 1.00 and the other bars are near zero.">
+    <figcaption>After training. After "the", cat is about 0.63 and dog is about 0.36. After "cat", sat is nearly certain.</figcaption>
+  </figure>
+  <p>The printed probabilities after training:</p>
+  <ul>
+    <li>After the: cat 0.627760, dog 0.357565. The data was three cats and one dog, so cat should lead. Dog still has a real share.</li>
+    <li>After cat: sat 0.999366.</li>
+    <li>After dog: sat 0.997888.</li>
+  </ul>
+  <p>Sat's embedding is still 0.700000 and 0.800000. Across all 40 epochs, sat was never the input of a pair, so its row was never selected.</p>
+  <p class="def" id="generation"><strong>Generation.</strong> Generation means using the trained model to pick a next token, then feeding that token back in, to write text. This program picks the token with the highest probability. That choice is called greedy, because it always takes the biggest bar.</p>
+  <ol>
+    <li>Start with the.</li>
+    <li>The biggest bar is cat, probability 0.627760.</li>
+    <li>After cat, the biggest bar is sat, probability 0.999366.</li>
+  </ol>
+  <p>The sentence is <strong>the cat sat</strong>.</p>
+
+  <h2>The program</h2>
+  <p>Run it from <code>llm-curriculum/code/lesson-05</code> with <code>dotnet run</code>. The starting weights are fixed. There is no random number generator, so your output should match. <code>dotnet run -- --dump dump.txt</code> writes the loss list used for the curve.</p>
+  <p class="label">Program</p>
+  <pre><code>// Lesson 5. A tiny next-token model with four words.
+// Run from this folder: dotnet run
+// Optional picture data: dotnet run -- --dump dump.txt
+
+using System.Globalization;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+// Negative zero prints as &quot;-0&quot;. Treat every zero as plain 0 so the steps stay readable.
+string F(double x) =&gt; (x == 0 ? 0 : x).ToString(&quot;0.######&quot;, CultureInfo.InvariantCulture);
+string F6(double x) =&gt; (x == 0 ? 0 : x).ToString(&quot;0.000000&quot;, CultureInfo.InvariantCulture);
+
+string[] words = [&quot;the&quot;, &quot;cat&quot;, &quot;dog&quot;, &quot;sat&quot;];
+const int Vocab = 4;
+const int Dim = 2;
+const double LearningRate = 0.5;
+const int Epochs = 40;
+
+// Rows are tokens. Columns are the two embedding numbers.
+double[][] embedding =
+[
+    [0.10, 0.20],
+    [0.30, 0.40],
+    [0.50, 0.60],
+    [0.70, 0.80],
+];
+
+// Rows are next-token scores. Columns match the embedding.
+double[][] outputWeights =
+[
+    [0.10, 0.00],
+    [0.00, 0.10],
+    [0.10, 0.10],
+    [0.20, 0.00],
+];
+double[] outputBias = [0.00, 0.00, 0.00, 0.10];
+
+// Three copies of &quot;the cat sat&quot;, then one &quot;the dog sat&quot;.
+int[][] sentences =
+[
+    [0, 1, 3],
+    [0, 1, 3],
+    [0, 1, 3],
+    [0, 2, 3],
+];
+
+double[][] CopyMatrix(double[][] source)
+{
+    var copy = new double[source.Length][];
+    for (int row = 0; row &lt; source.Length; row++)
+    {
+        copy[row] = [source[row][0], source[row][1]];
+    }
+    return copy;
+}
+
+double[] Scores(double[] hidden, double[][] weights, double[] bias)
+{
+    var scores = new double[Vocab];
+    for (int token = 0; token &lt; Vocab; token++)
+    {
+        scores[token] = weights[token][0] * hidden[0]
+            + weights[token][1] * hidden[1]
+            + bias[token];
+    }
+    return scores;
+}
+
+double[] Softmax(double[] scores, out double max, out double[] shifted, out double[] exps, out double sum)
+{
+    max = scores[0];
+    for (int i = 1; i &lt; scores.Length; i++)
+    {
+        if (scores[i] &gt; max) max = scores[i];
+    }
+
+    shifted = new double[scores.Length];
+    exps = new double[scores.Length];
+    sum = 0;
+    for (int i = 0; i &lt; scores.Length; i++)
+    {
+        shifted[i] = scores[i] - max;
+        exps[i] = Math.Exp(shifted[i]);
+        sum += exps[i];
+    }
+
+    var probs = new double[scores.Length];
+    for (int i = 0; i &lt; scores.Length; i++)
+    {
+        probs[i] = exps[i] / sum;
+    }
+    return probs;
+}
+
+int ArgMax(double[] values)
+{
+    int best = 0;
+    for (int i = 1; i &lt; values.Length; i++)
+    {
+        if (values[i] &gt; values[best]) best = i;
+    }
+    return best;
+}
+
+void PrintProbs(string label, double[] probs)
+{
+    Console.WriteLine(label);
+    for (int i = 0; i &lt; Vocab; i++)
+    {
+        Console.WriteLine(&quot;  &quot; + words[i] + &quot;  &quot; + F6(probs[i]));
+    }
+}
+
+// One step, from the initial weights, on cat -&gt; sat. Does not change the arrays.
+Console.WriteLine(&quot;Vocabulary&quot;);
+for (int i = 0; i &lt; Vocab; i++)
+{
+    Console.WriteLine(&quot;  &quot; + i + &quot; &quot; + words[i]);
+}
+
+Console.WriteLine(&quot;One update on input cat, target sat&quot;);
+int input = 1;
+int wanted = 3;
+double[] hidden = [embedding[input][0], embedding[input][1]];
+Console.WriteLine(&quot;  one-hot for cat = 0 1 0 0&quot;);
+Console.WriteLine(&quot;  embedding = &quot; + F(hidden[0]) + &quot; &quot; + F(hidden[1]));
+
+double[] scores = Scores(hidden, outputWeights, outputBias);
+for (int token = 0; token &lt; Vocab; token++)
+{
+    double part0 = outputWeights[token][0] * hidden[0];
+    double part1 = outputWeights[token][1] * hidden[1];
+    Console.WriteLine(
+        &quot;  score &quot; + words[token] + &quot; = &quot; +
+        F(outputWeights[token][0]) + &quot; * &quot; + F(hidden[0]) + &quot; + &quot; +
+        F(outputWeights[token][1]) + &quot; * &quot; + F(hidden[1]) + &quot; + &quot; +
+        F(outputBias[token]) + &quot; = &quot; + F(scores[token]));
+    Console.WriteLine(&quot;    &quot; + F(part0) + &quot; + &quot; + F(part1) + &quot; + &quot; + F(outputBias[token]));
+}
+
+double[] probs = Softmax(scores, out double maxScore, out double[] shifted, out double[] exps, out double expSum);
+Console.WriteLine(&quot;  softmax&quot;);
+Console.WriteLine(&quot;    max score = &quot; + F(maxScore));
+for (int token = 0; token &lt; Vocab; token++)
+{
+    Console.WriteLine(
+        &quot;    &quot; + words[token] + &quot; shifted &quot; + F(shifted[token]) +
+        &quot;  e^shifted &quot; + F6(exps[token]));
+}
+Console.WriteLine(&quot;    sum of e^shifted = &quot; + F6(expSum));
+for (int token = 0; token &lt; Vocab; token++)
+{
+    Console.WriteLine(
+        &quot;    P(&quot; + words[token] + &quot;) = &quot; + F6(exps[token]) + &quot; / &quot; + F6(expSum) +
+        &quot; = &quot; + F6(probs[token]));
+}
+
+double crossEntropy = -Math.Log(probs[wanted]);
+Console.WriteLine(&quot;  cross-entropy = -ln(&quot; + F6(probs[wanted]) + &quot;) = &quot; + F6(crossEntropy));
+
+var dScore = new double[Vocab];
+for (int token = 0; token &lt; Vocab; token++)
+{
+    dScore[token] = probs[token] - (token == wanted ? 1 : 0);
+    Console.WriteLine(&quot;  slope of score &quot; + words[token] + &quot; = &quot; + F6(dScore[token]));
+}
+
+Console.WriteLine(&quot;  slope of the cat embedding&quot;);
+for (int dim = 0; dim &lt; Dim; dim++)
+{
+    double sum = 0;
+    for (int token = 0; token &lt; Vocab; token++)
+    {
+        double product = dScore[token] * outputWeights[token][dim];
+        sum += product;
+        Console.WriteLine(
+            &quot;    dim &quot; + dim + &quot;  &quot; + words[token] + &quot;  &quot; +
+            F6(dScore[token]) + &quot; * &quot; + F6(outputWeights[token][dim]) + &quot; = &quot; + F6(product));
+    }
+    Console.WriteLine(&quot;    dim &quot; + dim + &quot; sum = &quot; + F6(sum));
+}
+
+double[] dHidden = [0, 0];
+for (int token = 0; token &lt; Vocab; token++)
+{
+    for (int dim = 0; dim &lt; Dim; dim++)
+    {
+        dHidden[dim] += dScore[token] * outputWeights[token][dim];
+    }
+}
+
+Console.WriteLine(&quot;  parameter updates (new = old - learning rate * slope)&quot;);
+Console.WriteLine(&quot;  name  old  slope  change  new&quot;);
+
+void Show(string name, double old, double slope)
+{
+    double change = LearningRate * slope;
+    double updated = old - change;
+    Console.WriteLine(
+        &quot;  &quot; + name + &quot;  &quot; + F6(old) + &quot;  &quot; + F6(slope) + &quot;  &quot; + F6(change) + &quot;  &quot; + F6(updated));
+}
+
+for (int token = 0; token &lt; Vocab; token++)
+{
+    for (int dim = 0; dim &lt; Dim; dim++)
+    {
+        double slope = token == input ? dHidden[dim] : 0;
+        Show(&quot;E &quot; + words[token] + &quot; &quot; + dim, embedding[token][dim], slope);
+    }
+}
+for (int token = 0; token &lt; Vocab; token++)
+{
+    for (int dim = 0; dim &lt; Dim; dim++)
+    {
+        Show(&quot;W &quot; + words[token] + &quot; &quot; + dim, outputWeights[token][dim], dScore[token] * hidden[dim]);
+    }
+    Show(&quot;b &quot; + words[token], outputBias[token], dScore[token]);
+}
+
+// Train from the same initial weights on every pair.
+double[][] trainE = CopyMatrix(embedding);
+double[][] trainW = CopyMatrix(outputWeights);
+double[] trainB = [outputBias[0], outputBias[1], outputBias[2], outputBias[3]];
+double[] satBefore = [trainE[3][0], trainE[3][1]];
+
+double MeanLoss()
+{
+    double total = 0;
+    int count = 0;
+    foreach (int[] sentence in sentences)
+    {
+        for (int i = 0; i &lt; sentence.Length - 1; i++)
+        {
+            double[] h = [trainE[sentence[i]][0], trainE[sentence[i]][1]];
+            double[] z = Scores(h, trainW, trainB);
+            double[] p = Softmax(z, out _, out _, out _, out _);
+            total += -Math.Log(p[sentence[i + 1]]);
+            count++;
+        }
+    }
+    return total / count;
+}
+
+void Apply(int inp, int tgt)
+{
+    double[] h = [trainE[inp][0], trainE[inp][1]];
+    double[] z = Scores(h, trainW, trainB);
+    double[] p = Softmax(z, out _, out _, out _, out _);
+    var dl = new double[Vocab];
+    var dh = new double[Dim];
+    for (int token = 0; token &lt; Vocab; token++)
+    {
+        dl[token] = p[token] - (token == tgt ? 1 : 0);
+        for (int dim = 0; dim &lt; Dim; dim++)
+        {
+            dh[dim] += dl[token] * trainW[token][dim];
+        }
+    }
+    for (int token = 0; token &lt; Vocab; token++)
+    {
+        for (int dim = 0; dim &lt; Dim; dim++)
+        {
+            trainW[token][dim] -= LearningRate * dl[token] * h[dim];
+        }
+        trainB[token] -= LearningRate * dl[token];
+    }
+    for (int dim = 0; dim &lt; Dim; dim++)
+    {
+        trainE[inp][dim] -= LearningRate * dh[dim];
+    }
+}
+
+var losses = new List&lt;double&gt;();
+Console.WriteLine(&quot;Training&quot;);
+Console.WriteLine(&quot;  learning rate = &quot; + F(LearningRate));
+Console.WriteLine(&quot;  epochs = &quot; + Epochs);
+for (int epoch = 0; epoch &lt; Epochs; epoch++)
+{
+    losses.Add(MeanLoss());
+    foreach (int[] sentence in sentences)
+    {
+        for (int i = 0; i &lt; sentence.Length - 1; i++)
+        {
+            Apply(sentence[i], sentence[i + 1]);
+        }
+    }
+}
+for (int epoch = 0; epoch &lt; Epochs; epoch++)
+{
+    if (epoch &lt; 6 || epoch % 5 == 0 || epoch == Epochs - 1)
+    {
+        Console.WriteLine(&quot;  epoch &quot; + epoch + &quot;  average loss &quot; + F6(losses[epoch]));
+    }
+}
+
+Console.WriteLine(&quot;Embedding of sat before training: &quot; + F6(satBefore[0]) + &quot; &quot; + F6(satBefore[1]));
+Console.WriteLine(&quot;Embedding of sat after training:  &quot; + F6(trainE[3][0]) + &quot; &quot; + F6(trainE[3][1]));
+
+Console.WriteLine(&quot;Final embeddings&quot;);
+for (int token = 0; token &lt; Vocab; token++)
+{
+    Console.WriteLine(&quot;  &quot; + words[token] + &quot;  &quot; + F6(trainE[token][0]) + &quot; &quot; + F6(trainE[token][1]));
+}
+Console.WriteLine(&quot;Final output weights and bias&quot;);
+for (int token = 0; token &lt; Vocab; token++)
+{
+    Console.WriteLine(
+        &quot;  &quot; + words[token] + &quot;  &quot; + F6(trainW[token][0]) + &quot; &quot; + F6(trainW[token][1]) +
+        &quot;  bias &quot; + F6(trainB[token]));
+}
+
+Console.WriteLine(&quot;Probabilities after training&quot;);
+for (int token = 0; token &lt; Vocab; token++)
+{
+    double[] h = [trainE[token][0], trainE[token][1]];
+    double[] z = Scores(h, trainW, trainB);
+    double[] p = Softmax(z, out _, out _, out _, out _);
+    PrintProbs(&quot;  after &quot; + words[token], p);
+}
+
+Console.WriteLine(&quot;Generated text, starting from the&quot;);
+int current = 0;
+var generated = new List&lt;string&gt; { words[current] };
+for (int step = 0; step &lt; 2; step++)
+{
+    double[] h = [trainE[current][0], trainE[current][1]];
+    double[] z = Scores(h, trainW, trainB);
+    double[] p = Softmax(z, out _, out _, out _, out _);
+    int next = ArgMax(p);
+    Console.WriteLine(
+        &quot;  after &quot; + words[current] + &quot; choose &quot; + words[next] +
+        &quot; with probability &quot; + F6(p[next]));
+    generated.Add(words[next]);
+    current = next;
+}
+Console.WriteLine(&quot;  sentence: &quot; + string.Join(&quot; &quot;, generated));
+
+string? dumpPath = null;
+for (int i = 0; i &lt; args.Length; i++)
+{
+    if (args[i] == &quot;--dump&quot; &amp;&amp; i + 1 &lt; args.Length) dumpPath = args[i + 1];
+}
+if (dumpPath is not null)
+{
+    var lines = new List&lt;string&gt; { &quot;LOSS&quot; };
+    foreach (double value in losses) lines.Add(F6(value));
+    lines.Add(&quot;PROBS&quot;);
+    for (int token = 0; token &lt; Vocab; token++)
+    {
+        double[] h = [trainE[token][0], trainE[token][1]];
+        double[] z = Scores(h, trainW, trainB);
+        double[] p = Softmax(z, out _, out _, out _, out _);
+        lines.Add(words[token] + &quot; &quot; + string.Join(&quot; &quot;, p.Select(F6)));
+    }
+    // Probabilities of the hand-step example, before training.
+    double[] h0 = [embedding[1][0], embedding[1][1]];
+    double[] z0 = Scores(h0, outputWeights, outputBias);
+    double[] p0 = Softmax(z0, out _, out _, out _, out _);
+    lines.Add(&quot;BEFORE cat &quot; + string.Join(&quot; &quot;, p0.Select(F6)));
+    File.WriteAllLines(dumpPath, lines);
+    Console.WriteLine(&quot;Wrote &quot; + dumpPath);
+}</code></pre>
+  <p class="label">Expected output</p>
+  <pre class="out"><code>Vocabulary
+  0 the
+  1 cat
+  2 dog
+  3 sat
+One update on input cat, target sat
+  one-hot for cat = 0 1 0 0
+  embedding = 0.3 0.4
+  score the = 0.1 * 0.3 + 0 * 0.4 + 0 = 0.03
+    0.03 + 0 + 0
+  score cat = 0 * 0.3 + 0.1 * 0.4 + 0 = 0.04
+    0 + 0.04 + 0
+  score dog = 0.1 * 0.3 + 0.1 * 0.4 + 0 = 0.07
+    0.03 + 0.04 + 0
+  score sat = 0.2 * 0.3 + 0 * 0.4 + 0.1 = 0.16
+    0.06 + 0 + 0.1
+  softmax
+    max score = 0.16
+    the shifted -0.13  e^shifted 0.878095
+    cat shifted -0.12  e^shifted 0.886920
+    dog shifted -0.09  e^shifted 0.913931
+    sat shifted 0  e^shifted 1.000000
+    sum of e^shifted = 3.678947
+    P(the) = 0.878095 / 3.678947 = 0.238681
+    P(cat) = 0.886920 / 3.678947 = 0.241080
+    P(dog) = 0.913931 / 3.678947 = 0.248422
+    P(sat) = 1.000000 / 3.678947 = 0.271817
+  cross-entropy = -ln(0.271817) = 1.302627
+  slope of score the = 0.238681
+  slope of score cat = 0.241080
+  slope of score dog = 0.248422
+  slope of score sat = -0.728183
+  slope of the cat embedding
+    dim 0  the  0.238681 * 0.100000 = 0.023868
+    dim 0  cat  0.241080 * 0.000000 = 0.000000
+    dim 0  dog  0.248422 * 0.100000 = 0.024842
+    dim 0  sat  -0.728183 * 0.200000 = -0.145637
+    dim 0 sum = -0.096926
+    dim 1  the  0.238681 * 0.000000 = 0.000000
+    dim 1  cat  0.241080 * 0.100000 = 0.024108
+    dim 1  dog  0.248422 * 0.100000 = 0.024842
+    dim 1  sat  -0.728183 * 0.000000 = 0.000000
+    dim 1 sum = 0.048950
+  parameter updates (new = old - learning rate * slope)
+  name  old  slope  change  new
+  E the 0  0.100000  0.000000  0.000000  0.100000
+  E the 1  0.200000  0.000000  0.000000  0.200000
+  E cat 0  0.300000  -0.096926  -0.048463  0.348463
+  E cat 1  0.400000  0.048950  0.024475  0.375525
+  E dog 0  0.500000  0.000000  0.000000  0.500000
+  E dog 1  0.600000  0.000000  0.000000  0.600000
+  E sat 0  0.700000  0.000000  0.000000  0.700000
+  E sat 1  0.800000  0.000000  0.000000  0.800000
+  W the 0  0.100000  0.071604  0.035802  0.064198
+  W the 1  0.000000  0.095472  0.047736  -0.047736
+  b the  0.000000  0.238681  0.119341  -0.119341
+  W cat 0  0.000000  0.072324  0.036162  -0.036162
+  W cat 1  0.100000  0.096432  0.048216  0.051784
+  b cat  0.000000  0.241080  0.120540  -0.120540
+  W dog 0  0.100000  0.074527  0.037263  0.062737
+  W dog 1  0.100000  0.099369  0.049684  0.050316
+  b dog  0.000000  0.248422  0.124211  -0.124211
+  W sat 0  0.200000  -0.218455  -0.109227  0.309227
+  W sat 1  0.000000  -0.291273  -0.145637  0.145637
+  b sat  0.100000  -0.728183  -0.364092  0.464092
+Training
+  learning rate = 0.5
+  epochs = 40
+  epoch 0  average loss 1.355006
+  epoch 1  average loss 0.925629
+  epoch 2  average loss 0.499469
+  epoch 3  average loss 0.420017
+  epoch 4  average loss 0.395651
+  epoch 5  average loss 0.377834
+  epoch 10  average loss 0.335829
+  epoch 15  average loss 0.321473
+  epoch 20  average loss 0.314429
+  epoch 25  average loss 0.310212
+  epoch 30  average loss 0.307361
+  epoch 35  average loss 0.305272
+  epoch 39  average loss 0.303950
+Embedding of sat before training: 0.700000 0.800000
+Embedding of sat after training:  0.700000 0.800000
+Final embeddings
+  the  -0.538417 -0.157513
+  cat  1.878487 0.879570
+  dog  1.507354 0.977537
+  sat  0.700000 0.800000
+Final output weights and bias
+  the  0.588787 -0.202530  bias -2.074933
+  cat  -1.419744 -0.354464  bias 1.521084
+  dog  -1.855837 -0.480370  bias 0.703611
+  sat  3.086793 1.237364  bias -0.049762
+Probabilities after training
+  after the
+  the  0.005702
+  cat  0.627760
+  dog  0.357565
+  sat  0.008973
+  after cat
+  the  0.000341
+  cat  0.000250
+  dog  0.000043
+  sat  0.999366
+  after dog
+  the  0.000746
+  cat  0.001136
+  dog  0.000230
+  sat  0.997888
+  after sat
+  the  0.006710
+  cat  0.053098
+  dog  0.015622
+  sat  0.924570
+Generated text, starting from the
+  after the choose cat with probability 0.627760
+  after cat choose sat with probability 0.999366
+  sentence: the cat sat</code></pre>
+
+  <h2>Recap</h2>
+  <div class="recap">
+    <ul>
+      <li>A token is an item in the vocabulary. A one-hot vector picks that token's embedding row.</li>
+      <li>Logits are scores. Softmax turns them into probabilities by exponentiating and dividing by the sum.</li>
+      <li>Cross-entropy is \(-\ln p\) for the correct token.</li>
+      <li>The slope of each logit is its probability, minus 1 for the correct token.</li>
+      <li>One update on cat → sat moves only cat's embedding. After 40 epochs the model writes "the cat sat", and the loss sits near the floor of 0.281 caused by the ambiguous word "the".</li>
+    </ul>
+  </div>
+
+  <h2>Practice</h2>
+  <div class="practice">
+    <ol>
+      <li>
+        <p>Write the one-hot vector for dog.</p>
+        <details>
+          <summary>Answer</summary>
+          <p>0, 0, 1, 0. Dog is index 2, so the 1 is in the third slot. Counting starts at 0.</p>
+        </details>
+      </li>
+      <li>
+        <p>If all four scores are equal, what is each probability? Why?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>Each probability is 0.25.</p>
+          <p>Equal scores have equal exponentials. Four equal positive numbers that sum to 1 must each be \(1/4\).</p>
+        </details>
+      </li>
+      <li>
+        <p>Why is sat's embedding still 0.7 and 0.8 after training?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>The embedding row that changes is the row of the input token. Sat is a target in these pairs. It is never the input. Its row is multiplied by 0 in every one-hot vector we train on, so its slope stays 0.</p>
+        </details>
+      </li>
+    </ol>
+  </div>
+
+  <div class="notebook">
+    <p><strong>Notebook.</strong> <a href="notebooks/05-language-model.ipynb" download>Download lesson 5</a>. Open it in Visual Studio Code with the Polyglot Notebooks extension and the .NET (C#) kernel. One cell asks you to add a fourth copy of "the dog sat" and see whether greedy generation still picks cat.</p>
+  </div>
+  <p>The next lesson writes this picture with matrices, and counts what happens when a layer is thousands of neurons wide. The lessons after that, listed on the <a href="index.html#later">course overview</a>, cover attention and the later ways to change weights. They are not written yet.</p>
+
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="04-xor.html"><small>Previous</small>Learning XOR</a>
+    <a class="next" href="06-matrices.html"><small>Next</small>Matrices and layers</a>
+  </nav>
+</main>
+<footer class="site">
+  <p><a href="index.html">All lessons</a> · <a href="glossary.html">Glossary</a> · <a href="../index.html">Site home</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>

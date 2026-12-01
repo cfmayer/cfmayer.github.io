@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3: Neurons that feed neurons · How language models learn</title>
+<meta name="description" content="A layer of three neurons, then an output neuron that reads their outputs. Every product is shown.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Lesson 3</p>
+  <h1>Neurons that feed neurons</h1>
+  <p class="lede">One neuron draws one bend. Several neurons, wired so that one's output is the next one's input, can build a more interesting function. This lesson computes a tiny network by hand.</p>
+  <nav class="crumbs" aria-label="Lessons">
+    <a href="00-programs.html">0</a>
+    <a href="01-arithmetic.html">1</a>
+    <a href="02-neuron.html">2</a>
+    <a href="03-layers.html" aria-current="page">3</a>
+    <a href="04-xor.html">4</a>
+    <a href="05-language-model.html">5</a>
+    <a href="06-matrices.html">6</a>
+  </nav>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="02-neuron.html"><small>Previous</small>One neuron</a>
+    <a class="next" href="04-xor.html"><small>Next</small>Learning XOR</a>
+  </nav>
+
+  <h2 id="layer">A layer shares its inputs</h2>
+  <p class="def"><strong>Layer.</strong> A layer is a group of neurons that all read the same inputs. Each neuron has its own weights and its own bias.</p>
+  <p class="def" id="hidden"><strong>Hidden layer.</strong> A hidden layer is a layer in the middle. Its outputs are not the final answer. They become inputs to later neurons. "Hidden" means you usually care about the final answer, and these neurons sit in between.</p>
+  <p class="def" id="network"><strong>Network.</strong> A network is neurons wired together. The outputs of some neurons are the inputs of others.</p>
+  <p>Our network has two inputs, a hidden layer of three neurons, and one output neuron. Every neuron uses ReLU.</p>
+  <p>Inputs: \(x_1 = 1\), \(x_2 = 2\).</p>
+
+  <h2>The hidden layer, neuron by neuron</h2>
+  <h3>H1, weights 1 and 0, bias 0</h3>
+  <ol>
+    <li>\(1 \times 1 = 1\).</li>
+    <li>\(2 \times 0 = 0\).</li>
+    <li>\(z = 1 + 0 + 0 = 1\).</li>
+    <li>ReLU(1) = 1.</li>
+  </ol>
+  <p>H1 ignores \(x_2\), because that weight is 0. Its output is just \(x_1\).</p>
+  <h3>H2, weights 0 and 1, bias −3</h3>
+  <ol>
+    <li>\(1 \times 0 = 0\).</li>
+    <li>\(2 \times 1 = 2\).</li>
+    <li>\(z = 0 + 2 + (-3) = -1\).</li>
+    <li>ReLU(−1) = 0.</li>
+  </ol>
+  <p>H2's pre-activation is negative, so ReLU cuts it off. The output is 0.</p>
+  <h3>H3, weights 0.5 and 0.5, bias 0</h3>
+  <ol>
+    <li>\(1 \times 0.5 = 0.5\).</li>
+    <li>\(2 \times 0.5 = 1\).</li>
+    <li>\(z = 0.5 + 1 + 0 = 1.5\).</li>
+    <li>ReLU(1.5) = 1.5.</li>
+  </ol>
+  <p>The hidden layer's three outputs are 1, 0, and 1.5. Those three numbers are the inputs of the next neuron.</p>
+
+  <h2>The output neuron</h2>
+  <p>Weights on H1, H2, and H3: 2, 5, and −1. Bias: 1.</p>
+  <ol>
+    <li>H1 contributes \(1 \times 2 = 2\).</li>
+    <li>H2 contributes \(0 \times 5 = 0\). The weight is 5, and it still adds nothing, because the input is 0.</li>
+    <li>H3 contributes \(1.5 \times -1 = -1.5\).</li>
+    <li>\(z = 2 + 0 + (-1.5) + 1 = 1.5\).</li>
+    <li>ReLU(1.5) = 1.5.</li>
+  </ol>
+  <p>Check the sum in pieces: \(2 + 0 = 2\). \(2 + (-1.5) = 0.5\). \(0.5 + 1 = 1.5\).</p>
+  <figure class="fig">
+    <img src="figures/layer.svg" alt="Network diagram. Inputs x1 = 1 and x2 = 2 connect to hidden neurons H1, H2, and H3, with outputs 1, 0, and 1.5. Those three connect to an output neuron whose value is 1.5. H2 is marked as adding 0.">
+    <figcaption>H2 is drawn in coral because ReLU turned it off. Its wire into the output adds 0.</figcaption>
+  </figure>
+  <p>This is the idea you will need for XOR. A later neuron never sees the raw inputs. It sees what the earlier neurons chose to pass on. A ReLU that outputs 0 closes that path.</p>
+
+  <h2>The program</h2>
+  <p>Run it from <code>llm-curriculum/code/lesson-03</code> with <code>dotnet run</code>.</p>
+  <p class="label">Program</p>
+  <pre><code>// Lesson 3. A layer of neurons, then a neuron that reads those outputs.
+// Run from this folder: dotnet run
+
+using System.Globalization;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+string F(double x) =&gt; x.ToString(&quot;0.######&quot;, CultureInfo.InvariantCulture);
+
+double Relu(double z) =&gt; z &gt; 0 ? z : 0;
+
+double x1 = 1;
+double x2 = 2;
+Console.WriteLine(&quot;Inputs&quot;);
+Console.WriteLine(&quot;  x1 = &quot; + F(x1));
+Console.WriteLine(&quot;  x2 = &quot; + F(x2));
+
+// Hidden neuron h, weights on x1 and x2, then bias.
+(double z, double a) Hidden(double w1, double w2, double bias)
+{
+    double product1 = x1 * w1;
+    double product2 = x2 * w2;
+    double z = product1 + product2 + bias;
+    return (z, Relu(z));
+}
+
+void Show(string name, double w1, double w2, double bias, double z, double a)
+{
+    Console.WriteLine(name);
+    Console.WriteLine(&quot;  &quot; + F(x1) + &quot; * &quot; + F(w1) + &quot; = &quot; + F(x1 * w1));
+    Console.WriteLine(&quot;  &quot; + F(x2) + &quot; * &quot; + F(w2) + &quot; = &quot; + F(x2 * w2));
+    Console.WriteLine(&quot;  z = &quot; + F(x1 * w1) + &quot; + &quot; + F(x2 * w2) + &quot; + &quot; + F(bias) + &quot; = &quot; + F(z));
+    Console.WriteLine(&quot;  ReLU(z) = &quot; + F(a));
+}
+
+(double z1, double a1) = Hidden(1, 0, 0);
+(double z2, double a2) = Hidden(0, 1, -3);
+(double z3, double a3) = Hidden(0.5, 0.5, 0);
+
+Console.WriteLine(&quot;Hidden layer (three neurons, same inputs)&quot;);
+Show(&quot;  neuron H1, weights 1 and 0, bias 0&quot;, 1, 0, 0, z1, a1);
+Show(&quot;  neuron H2, weights 0 and 1, bias -3&quot;, 0, 1, -3, z2, a2);
+Show(&quot;  neuron H3, weights 0.5 and 0.5, bias 0&quot;, 0.5, 0.5, 0, z3, a3);
+
+Console.WriteLine(&quot;Output neuron (reads H1, H2, H3)&quot;);
+double ow1 = 2;
+double ow2 = 5;
+double ow3 = -1;
+double ob = 1;
+double p1 = a1 * ow1;
+double p2 = a2 * ow2;
+double p3 = a3 * ow3;
+double oz = p1 + p2 + p3 + ob;
+double output = Relu(oz);
+Console.WriteLine(&quot;  &quot; + F(a1) + &quot; * &quot; + F(ow1) + &quot; = &quot; + F(p1));
+Console.WriteLine(&quot;  &quot; + F(a2) + &quot; * &quot; + F(ow2) + &quot; = &quot; + F(p2));
+Console.WriteLine(&quot;  &quot; + F(a3) + &quot; * &quot; + F(ow3) + &quot; = &quot; + F(p3));
+Console.WriteLine(&quot;  z = &quot; + F(p1) + &quot; + &quot; + F(p2) + &quot; + &quot; + F(p3) + &quot; + &quot; + F(ob) + &quot; = &quot; + F(oz));
+Console.WriteLine(&quot;  ReLU(z) = &quot; + F(output));
+Console.WriteLine(&quot;H2 contributed &quot; + F(p2) + &quot; because its output was &quot; + F(a2) + &quot;.&quot;);</code></pre>
+  <p class="label">Expected output</p>
+  <pre class="out"><code>Inputs
+  x1 = 1
+  x2 = 2
+Hidden layer (three neurons, same inputs)
+  neuron H1, weights 1 and 0, bias 0
+  1 * 1 = 1
+  2 * 0 = 0
+  z = 1 + 0 + 0 = 1
+  ReLU(z) = 1
+  neuron H2, weights 0 and 1, bias -3
+  1 * 0 = 0
+  2 * 1 = 2
+  z = 0 + 2 + -3 = -1
+  ReLU(z) = 0
+  neuron H3, weights 0.5 and 0.5, bias 0
+  1 * 0.5 = 0.5
+  2 * 0.5 = 1
+  z = 0.5 + 1 + 0 = 1.5
+  ReLU(z) = 1.5
+Output neuron (reads H1, H2, H3)
+  1 * 2 = 2
+  0 * 5 = 0
+  1.5 * -1 = -1.5
+  z = 2 + 0 + -1.5 + 1 = 1.5
+  ReLU(z) = 1.5
+H2 contributed 0 because its output was 0.</code></pre>
+  <p>The program prints <code>2 + 0 + -1.5 + 1 = 1.5</code>. That is the same sum as \(2 + 0 + (-1.5) + 1\).</p>
+
+  <h2>Recap</h2>
+  <div class="recap">
+    <ul>
+      <li>A layer is a group of neurons that read the same inputs, each with its own weights.</li>
+      <li>A hidden layer's outputs become the next neuron's inputs.</li>
+      <li>In the worked example the hidden outputs are 1, 0, and 1.5, and the network output is 1.5.</li>
+      <li>A hidden output of 0 adds nothing downstream, no matter how large its weight is.</li>
+    </ul>
+  </div>
+
+  <h2>Practice</h2>
+  <div class="practice">
+    <ol>
+      <li>
+        <p>H2 outputs 0, and the output neuron's weight on H2 is 5. What does H2 add to the output's weighted sum?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>0. Any number times 0 is 0. The weight 5 does not get used.</p>
+        </details>
+      </li>
+      <li>
+        <p>Keep the hidden outputs 1, 0, and 1.5, and the weights 2, 5, and −1. Change the output bias from 1 to 0. What is the ReLU output?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(1 \times 2 = 2\). \(0 \times 5 = 0\). \(1.5 \times -1 = -1.5\). \(z = 2 + 0 + (-1.5) + 0 = 0.5\). ReLU(0.5) = 0.5.</p>
+        </details>
+      </li>
+      <li>
+        <p>A new layer has two neurons, both reading the single input 3. Neuron P has weight 1 and bias 0. Neuron Q has weight −1 and bias 2. What does each ReLU output?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>P: \(z = 3 \times 1 + 0 = 3\). ReLU(3) = 3.</p>
+          <p>Q: \(z = 3 \times -1 + 2 = -1\). ReLU(−1) = 0.</p>
+        </details>
+      </li>
+    </ol>
+  </div>
+
+  <div class="notebook">
+    <p><strong>Notebook.</strong> <a href="notebooks/03-layers.ipynb" download>Download lesson 3</a>. Open it in Visual Studio Code with the Polyglot Notebooks extension and the .NET (C#) kernel. One cell asks you to raise H2's bias until ReLU turns on, and to recompute the output.</p>
+  </div>
+
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="02-neuron.html"><small>Previous</small>One neuron</a>
+    <a class="next" href="04-xor.html"><small>Next</small>Learning XOR</a>
+  </nav>
+</main>
+<footer class="site">
+  <p><a href="index.html">All lessons</a> · <a href="glossary.html">Glossary</a> · <a href="../index.html">Site home</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>

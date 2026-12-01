@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img">
+<title>Weights in a square layer grow as width times width. Width 4 has 16 weights. Width 4096 has 16777216.</title>
+<rect width="640" height="360" fill="#fffdf8"/>
+<text x="70" y="32" fill="#264653" font-size="16" font-family="sans-serif">weights in one square layer</text>
+<g font-family="sans-serif" font-size="14" fill="#264653">
+  <text x="78" y="78">width 4</text>
+  <rect x="170" y="62" width="28" height="18" fill="#1f7a6e"/>
+  <text x="206" y="76">16</text>
+  <text x="78" y="118">width 16</text>
+  <rect x="170" y="102" width="56" height="18" fill="#1f7a6e"/>
+  <text x="234" y="116">256</text>
+  <text x="78" y="158">width 64</text>
+  <rect x="170" y="142" width="84" height="18" fill="#1f7a6e"/>
+  <text x="262" y="156">4096</text>
+  <text x="78" y="198">width 256</text>
+  <rect x="170" y="182" width="112" height="18" fill="#1f7a6e"/>
+  <text x="290" y="196">65536</text>
+  <text x="70" y="238">width 1024</text>
+  <rect x="170" y="222" width="150" height="18" fill="#1f7a6e"/>
+  <text x="328" y="236">1048576</text>
+  <text x="70" y="278">width 4096</text>
+  <rect x="170" y="262" width="250" height="18" fill="#c4533a"/>
+  <text x="428" y="276">16777216</text>
+</g>
+<text x="70" y="322" fill="#5c6b73" font-size="14" font-family="sans-serif">Bar length follows the logarithm.</text>
+<text x="70" y="342" fill="#5c6b73" font-size="14" font-family="sans-serif">The counts beside the bars are exact.</text>
+</svg>

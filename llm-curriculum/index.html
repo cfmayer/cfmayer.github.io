@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How language models learn</title>
+<meta name="description" content="A beginner-to-advanced course on how language models are trained and how their weights change.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html" aria-current="page">Lessons</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Course</p>
+  <h1>How language models learn</h1>
+  <p class="lede">A language model is a program that guesses the next piece of text. This course builds that idea from zero. You will see every weight, and you will see how training changes it.</p>
+  <p>Lessons 0 through 6 are written. Each one has a C# program, a picture, and a notebook. Later lessons are listed so you can see the road. They are not written yet, and they are not links.</p>
+
+  <h2>How to read it</h2>
+  <ul>
+    <li>Read in order. Each lesson uses the words from the one before it.</li>
+    <li>The programs use modern .NET and only the standard library. There is no machine-learning package.</li>
+    <li>To run a program, install the <a href="https://dotnet.microsoft.com/download">.NET 8 SDK</a>. Open a terminal in that lesson's <code>code</code> folder and run <code>dotnet run</code>. Your output should match the expected output on the page.</li>
+    <li>Each lesson also has a Polyglot Notebook. The page tells you how to open it in Visual Studio Code.</li>
+    <li>New words are defined in the lesson, and again in the <a href="glossary.html">glossary</a>.</li>
+  </ul>
+
+  <h2>Part 1. From a program to a tiny language model</h2>
+  <div class="cards">
+    <a class="card" href="00-programs.html"><h3><span class="num">0</span>What a program is</h3><p>A program is a list of steps. You run one that prints a sentence, and one that adds one plus one.</p></a>
+    <a class="card" href="01-arithmetic.html"><h3><span class="num">1</span>Numbers, names, and two operations</h3><p>Variables, whole numbers, decimals, and the multiply-then-add pattern inside a neuron.</p></a>
+    <a class="card" href="02-neuron.html"><h3><span class="num">2</span>One neuron</h3><p>Inputs, weights, bias, a weighted sum, and an activation function. A full forward pass with small numbers.</p></a>
+    <a class="card" href="03-layers.html"><h3><span class="num">3</span>Neurons that feed neurons</h3><p>A layer of three neurons, then one more neuron that reads their outputs.</p></a>
+    <a class="card" href="04-xor.html"><h3><span class="num">4</span>Learning XOR</h3><p>Why one straight cut fails. Loss, gradient descent, and backpropagation for one full update. Then a training loop.</p></a>
+    <a class="card" href="05-language-model.html"><h3><span class="num">5</span>A tiny language model</h3><p>Four words, embeddings, softmax, cross-entropy, one training step, and a program that writes “the cat sat”.</p></a>
+    <a class="card" href="06-matrices.html"><h3><span class="num">6</span>Matrices and layers at scale</h3><p>A matrix does a whole layer at once. Lesson 3 and the XOR update return as matrix arithmetic, then the count jumps to a billion weights.</p></a>
+  </div>
+
+  <h2 id="later">Part 2. Coming soon</h2>
+  <p>These lessons are not written yet. The names are here so the path is visible. Nothing below is a link.</p>
+  <ol class="soon" start="7">
+    <li><span class="tag">Coming soon</span><br><strong>Optimizers: SGD, momentum, and Adam.</strong> An optimizer is the rule that turns a slope into a step. SGD is stochastic gradient descent, the one-example update from lesson 4. Momentum adds a running push. Adam keeps a separate step size for each weight.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Tokenization.</strong> A tokenizer cuts text into the tokens a model knows, including pieces of words.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Attention and the transformer block.</strong> Attention lets each token look at the other tokens. A transformer block is attention plus a small neuron layer, repeated.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Pretraining.</strong> Pretraining is the long first training pass: guess the next token on a huge pile of text.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Scaling.</strong> Scaling is what changes when you add weights, data, and training steps.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Fine-tuning: full fine-tuning and supervised fine-tuning (SFT).</strong> Fine-tuning is more training on a narrower job. Full fine-tuning changes every weight. SFT trains on example questions and answers.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Parameter-efficient weight changes: LoRA, adapters, and prefix tuning.</strong> These methods add a few new numbers instead of rewriting every weight. LoRA adds a small pair of matrices. An adapter is a small extra layer. Prefix tuning learns a short list of starter tokens.</li>
+    <li><span class="tag">Coming soon</span><br><strong>RLHF and DPO.</strong> RLHF is reinforcement learning from human feedback: people rank answers, and the weights move toward the preferred ones. DPO is direct preference optimization, a way to learn from those rankings without a separate reward model.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Quantization.</strong> Quantization stores each weight with fewer bits, so the model is smaller.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Pruning.</strong> Pruning removes weights that the model can do without.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Distillation.</strong> Distillation trains a smaller model to imitate a larger one.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Model merging.</strong> Model merging combines the weights of two trained models into one set of weights.</li>
+    <li><span class="tag">Coming soon</span><br><strong>Weight editing.</strong> Weight editing changes a fact inside a model by altering a few weights directly.</li>
+  </ol>
+</main>
+<footer class="site">
+  <p><a href="glossary.html">Glossary</a> · <a href="../index.html">Site home</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>

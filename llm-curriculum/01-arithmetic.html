@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: Numbers, names, and two operations · How language models learn</title>
+<meta name="description" content="Variables, int, double, multiplication, and addition, the two operations inside a neuron.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="glossary.html">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Lesson 1</p>
+  <h1>Numbers, names, and two operations</h1>
+  <p class="lede">A neuron, which you will meet next, does almost nothing but multiply and add. This lesson makes those two operations solid, and shows the two kinds of numbers we will use.</p>
+  <nav class="crumbs" aria-label="Lessons">
+    <a href="00-programs.html">0</a>
+    <a href="01-arithmetic.html" aria-current="page">1</a>
+    <a href="02-neuron.html">2</a>
+    <a href="03-layers.html">3</a>
+    <a href="04-xor.html">4</a>
+    <a href="05-language-model.html">5</a>
+    <a href="06-matrices.html">6</a>
+  </nav>
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="00-programs.html"><small>Previous</small>What a program is</a>
+    <a class="next" href="02-neuron.html"><small>Next</small>One neuron</a>
+  </nav>
+
+  <h2 id="variable">A variable is a name for a value</h2>
+  <p class="def"><strong>Variable.</strong> A variable is a name that holds a value. You choose the name. Later lines can read the value back.</p>
+  <p class="def"><strong>Value.</strong> The value is the thing stored under that name. In this lesson, values are numbers.</p>
+  <p class="def" id="assignment"><strong>Assignment.</strong> Assignment means storing a value in a variable. In C# the symbol is <code>=</code>. Read it as "gets".</p>
+  <pre><code>int bags = 4;</code></pre>
+  <p>Read that line as: the name <code>bags</code> gets the value 4. The word <code>int</code> tells C# what kind of value is allowed.</p>
+
+  <h2 id="types">Two kinds of number</h2>
+  <p class="def"><strong>Int.</strong> An <code>int</code> is a whole number. Examples: 0, 4, 12, −3. There is no fractional part.</p>
+  <p class="def"><strong>Double.</strong> A <code>double</code> is a number that may have a fractional part. Examples: 0.5, 1.5, −0.25. The long name is "double-precision floating-point number." You can keep the short name. The useful fact is: a double can hold a decimal.</p>
+  <p>Weights in a neuron are usually doubles, because a weight like 0.5 is a fraction. An int cannot store 0.5.</p>
+
+  <h2 id="operations">Multiplication and addition</h2>
+  <p class="def"><strong>Expression.</strong> An expression is a piece of code that produces a value. <code>4 * 3</code> is an expression. Its value is 12.</p>
+  <p class="def"><strong>Multiplication.</strong> Multiplication scales a number. In C# the symbol is <code>*</code>. Read it as "times".</p>
+  <p class="def"><strong>Addition.</strong> Addition combines numbers. In C# the symbol is <code>+</code>. Read it as "plus".</p>
+  <p>Worked example, one step at a time. Four bags, three apples in each bag, plus two loose apples.</p>
+  <ol>
+    <li><code>bags</code> gets 4.</li>
+    <li><code>applesPerBag</code> gets 3.</li>
+    <li>Products: \(4 \times 3 = 12\). The name <code>fromBags</code> gets 12.</li>
+    <li><code>extra</code> gets 2.</li>
+    <li>Sum: \(12 + 2 = 14\). The name <code>total</code> gets 14.</li>
+  </ol>
+  <p>The same pattern with doubles. A price of 1.5, a count of 4, then a tax of 0.5.</p>
+  <ol>
+    <li>\(1.5 \times 4 = 6\).</li>
+    <li>\(6 + 0.5 = 6.5\).</li>
+  </ol>
+  <p>1.5 times 4 is exact: one and a half, four times, is six. Adding a half makes 6.5.</p>
+
+  <h2 id="division">Integer division drops the fraction</h2>
+  <p class="def"><strong>Integer division.</strong> When both numbers in a division are ints, C# drops the fraction. It does not round to the nearest whole number. It cuts off whatever is after the whole number.</p>
+  <p>\(1 / 2\) as ints: the true quotient is 0.5. The whole-number part is 0. So <code>1 / 2</code> is 0.</p>
+  <p>\(1.0 / 2.0\) uses doubles, so the fraction is kept: 0.5.</p>
+  <p>This will matter. If you write a weight as <code>1 / 2</code> with ints, you get 0, and the neuron is dead. Write <code>0.5</code> or <code>1.0 / 2.0</code>.</p>
+
+  <h2 id="preview">The arithmetic inside a neuron</h2>
+  <p>A neuron multiplies, then adds. You do not need the full definition yet. Follow the numbers.</p>
+  <ol>
+    <li>First input 2, times weight 3: \(2 \times 3 = 6\).</li>
+    <li>Second input 4, times weight 0.5: \(4 \times 0.5 = 2\).</li>
+    <li>Add the products: \(6 + 2 = 8\).</li>
+    <li>Add a shift of 1, called a bias in the next lesson: \(8 + 1 = 9\).</li>
+  </ol>
+  <p>That is the whole pattern: multiply each pair, add the products, add one more number.</p>
+
+  <h2>The program</h2>
+  <p>The program prints every step above. Run it from <code>llm-curriculum/code/lesson-01</code> with <code>dotnet run</code>.</p>
+  <p class="label">Program</p>
+  <pre><code>// Lesson 1. Variables, int, double, multiplication, and addition.
+// Run from this folder: dotnet run
+
+using System.Globalization;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+Console.WriteLine(&quot;Whole numbers (int)&quot;);
+int bags = 4;
+int applesPerBag = 3;
+int fromBags = bags * applesPerBag;
+int extra = 2;
+int total = fromBags + extra;
+Console.WriteLine(&quot;  bags = &quot; + bags);
+Console.WriteLine(&quot;  apples in each bag = &quot; + applesPerBag);
+Console.WriteLine(&quot;  &quot; + bags + &quot; * &quot; + applesPerBag + &quot; = &quot; + fromBags);
+Console.WriteLine(&quot;  extra apples = &quot; + extra);
+Console.WriteLine(&quot;  &quot; + fromBags + &quot; + &quot; + extra + &quot; = &quot; + total);
+
+Console.WriteLine(&quot;Decimal numbers (double)&quot;);
+double price = 1.5;
+double count = 4;
+double cost = price * count;
+double tax = 0.5;
+double bill = cost + tax;
+Console.WriteLine(&quot;  price = &quot; + price);
+Console.WriteLine(&quot;  count = &quot; + count);
+Console.WriteLine(&quot;  &quot; + price + &quot; * &quot; + count + &quot; = &quot; + cost);
+Console.WriteLine(&quot;  tax = &quot; + tax);
+Console.WriteLine(&quot;  &quot; + cost + &quot; + &quot; + tax + &quot; = &quot; + bill);
+
+Console.WriteLine(&quot;Integer division drops the fraction&quot;);
+int whole = 1 / 2;
+double fraction = 1.0 / 2.0;
+Console.WriteLine(&quot;  1 / 2 as int = &quot; + whole);
+Console.WriteLine(&quot;  1.0 / 2.0 as double = &quot; + fraction);
+
+Console.WriteLine(&quot;A neuron&#x27;s arithmetic, preview&quot;);
+double input1 = 2;
+double weight1 = 3;
+double input2 = 4;
+double weight2 = 0.5;
+double bias = 1;
+double product1 = input1 * weight1;
+double product2 = input2 * weight2;
+double productSum = product1 + product2;
+double weightedSum = productSum + bias;
+Console.WriteLine(&quot;  &quot; + input1 + &quot; * &quot; + weight1 + &quot; = &quot; + product1);
+Console.WriteLine(&quot;  &quot; + input2 + &quot; * &quot; + weight2 + &quot; = &quot; + product2);
+Console.WriteLine(&quot;  &quot; + product1 + &quot; + &quot; + product2 + &quot; = &quot; + productSum);
+Console.WriteLine(&quot;  &quot; + productSum + &quot; + bias &quot; + bias + &quot; = &quot; + weightedSum);</code></pre>
+  <p class="label">Expected output</p>
+  <pre class="out"><code>Whole numbers (int)
+  bags = 4
+  apples in each bag = 3
+  4 * 3 = 12
+  extra apples = 2
+  12 + 2 = 14
+Decimal numbers (double)
+  price = 1.5
+  count = 4
+  1.5 * 4 = 6
+  tax = 0.5
+  6 + 0.5 = 6.5
+Integer division drops the fraction
+  1 / 2 as int = 0
+  1.0 / 2.0 as double = 0.5
+A neuron&#x27;s arithmetic, preview
+  2 * 3 = 6
+  4 * 0.5 = 2
+  6 + 2 = 8
+  8 + bias 1 = 9</code></pre>
+
+  <h2>Recap</h2>
+  <div class="recap">
+    <ul>
+      <li>A variable is a name. Assignment stores a value in it. Read <code>=</code> as "gets".</li>
+      <li>An int is a whole number. A double may have a fraction.</li>
+      <li>Multiplication and addition are the two operations a neuron uses.</li>
+      <li>Int division drops the fraction. <code>1 / 2</code> is 0. <code>1.0 / 2.0</code> is 0.5.</li>
+    </ul>
+  </div>
+
+  <h2>Practice</h2>
+  <div class="practice">
+    <ol>
+      <li>
+        <p><code>int trays = 6;</code> and <code>int muffins = 4;</code>. What is <code>trays * muffins</code>?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>24. Six times four is twenty-four.</p>
+        </details>
+      </li>
+      <li>
+        <p>What is <code>5 / 2</code> when both numbers are ints? What is <code>5.0 / 2.0</code>?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>The int division is 2. The fraction 0.5 is dropped, and 2.5 becomes 2.</p>
+          <p>The double division is 2.5. The fraction is kept.</p>
+        </details>
+      </li>
+      <li>
+        <p>An input of 3 has weight 2. An input of 1 has weight 4. The extra number added at the end is 0.5. What is the total?</p>
+        <details>
+          <summary>Answer</summary>
+          <p>\(3 \times 2 = 6\). \(1 \times 4 = 4\). \(6 + 4 = 10\). \(10 + 0.5 = 10.5\).</p>
+        </details>
+      </li>
+    </ol>
+  </div>
+
+  <div class="notebook">
+    <p><strong>Notebook.</strong> <a href="notebooks/01-arithmetic.ipynb" download>Download lesson 1</a>. Open it in Visual Studio Code with the Polyglot Notebooks extension and the .NET (C#) kernel. One cell asks you to change the bag count and predict the new total before you run it.</p>
+  </div>
+
+  <nav class="pager" aria-label="Nearby lessons">
+    <a href="00-programs.html"><small>Previous</small>What a program is</a>
+    <a class="next" href="02-neuron.html"><small>Next</small>One neuron</a>
+  </nav>
+</main>
+<footer class="site">
+  <p><a href="index.html">All lessons</a> · <a href="glossary.html">Glossary</a> · <a href="../index.html">Site home</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>

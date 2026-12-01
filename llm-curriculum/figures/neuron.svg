@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" role="img">
+<title>Neuron A. x1 = 2 is multiplied by 0.5. x2 = 1 is multiplied by -0.4. The sum plus bias 0.3 is z = 0.9, and ReLU leaves it as 0.9.</title>
+<rect width="640" height="260" fill="#fffdf8"/>
+
+<defs>
+  <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 Z" fill="#264653"/>
+  </marker>
+</defs>
+<text x="16" y="78" fill="#264653" font-size="18" font-family="sans-serif">x&#8321; = 2</text>
+<text x="16" y="198" fill="#264653" font-size="18" font-family="sans-serif">x&#8322; = 1</text>
+<line x1="100" y1="72" x2="268" y2="128" stroke="#264653" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="100" y1="192" x2="268" y2="156" stroke="#264653" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="150" y="70" width="62" height="24" rx="6" fill="#fffdf8" stroke="#1f7a6e"/>
+<text x="181" y="87" text-anchor="middle" fill="#1f7a6e" font-size="15" font-family="sans-serif">&#215; 0.5</text>
+<rect x="146" y="166" width="86" height="26" rx="6" fill="#fffdf8" stroke="#c4533a"/>
+<text x="189" y="184" text-anchor="middle" fill="#c4533a" font-size="15" font-family="sans-serif">&#215; &#8722;0.4</text>
+<circle cx="300" cy="142" r="40" fill="#fff" stroke="#264653" stroke-width="2"/>
+<text x="300" y="138" text-anchor="middle" fill="#264653" font-size="15" font-family="sans-serif">sum</text>
+<text x="300" y="156" text-anchor="middle" fill="#5c6b73" font-size="13" font-family="sans-serif">+ 0.3</text>
+<line x1="340" y1="142" x2="410" y2="142" stroke="#264653" stroke-width="2" marker-end="url(#arr)"/>
+<text x="348" y="132" fill="#5c6b73" font-size="14" font-family="sans-serif">z = 0.9</text>
+<rect x="412" y="112" width="92" height="60" rx="10" fill="#e7f4f1" stroke="#1f7a6e" stroke-width="2"/>
+<text x="458" y="147" text-anchor="middle" fill="#1f7a6e" font-size="18" font-family="sans-serif">ReLU</text>
+<line x1="504" y1="142" x2="560" y2="142" stroke="#264653" stroke-width="2" marker-end="url(#arr)"/>
+<text x="568" y="148" fill="#264653" font-size="18" font-family="sans-serif">0.9</text>
+
+</svg>

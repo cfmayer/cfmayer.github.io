@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img">
+<title>Three neurons, each with two weights, are the three rows of one weight matrix.</title>
+<rect width="640" height="280" fill="#fffdf8"/>
+<g font-family="sans-serif" fill="#264653">
+  <rect x="28" y="36" width="200" height="48" rx="10" fill="#e7f4f1" stroke="#1f7a6e"/>
+  <text x="40" y="66" font-size="16">H1 weights 1, 0</text>
+  <rect x="28" y="100" width="200" height="48" rx="10" fill="#fde8e2" stroke="#c4533a"/>
+  <text x="40" y="130" font-size="16">H2 weights 0, 1</text>
+  <rect x="28" y="164" width="200" height="48" rx="10" fill="#e7f4f1" stroke="#1f7a6e"/>
+  <text x="40" y="194" font-size="16">H3 weights 0.5, 0.5</text>
+  <text x="250" y="140" font-size="28">→</text>
+</g>
+<g font-family="ui-monospace, monospace" font-size="18" fill="#264653">
+  <rect x="310" y="48" width="180" height="168" rx="8" fill="#fff" stroke="#264653"/>
+  <text x="340" y="90">1</text><text x="430" y="90">0</text>
+  <text x="340" y="138">0</text><text x="430" y="138">1</text>
+  <text x="330" y="186">0.5</text><text x="420" y="186">0.5</text>
+</g>
+<text x="400" y="248" text-anchor="middle" fill="#5c6b73" font-size="15" font-family="sans-serif">one 3×2 matrix</text>
+</svg>

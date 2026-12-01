@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · How language models learn</title>
+<meta name="description" content="Definitions for every term used in the course How language models learn.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html">How language models learn</a>
+    <nav class="links" aria-label="Course">
+      <a href="index.html">Lessons</a>
+      <a href="glossary.html" aria-current="page">Glossary</a>
+      <button type="button" id="theme">Theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <p class="kicker">Reference</p>
+  <h1>Glossary</h1>
+  <p>These are the words defined in lessons 0 through 6. Each entry says where it was first defined. Later lessons will add more words when they are written.</p>
+
+  <h2 id="activation-function">Activation function</h2>
+  <p>A rule that turns a neuron's weighted sum into its output. ReLU, sigmoid, and the identity function are activation functions. <a href="02-neuron.html#activation">Lesson 2</a></p>
+
+  <h2 id="addition">Addition</h2>
+  <p>The operation that combines numbers. In C# the symbol is <code>+</code>. <a href="01-arithmetic.html#operations">Lesson 1</a></p>
+
+  <h2 id="assignment">Assignment</h2>
+  <p>Storing a value in a variable. In C# the symbol is <code>=</code>. Read it as "gets". <a href="01-arithmetic.html#assignment">Lesson 1</a></p>
+
+  <h2 id="backpropagation">Backpropagation</h2>
+  <p>The method that finds a slope for every weight, starting at the loss and walking backward through the network. <a href="04-xor.html#backprop">Lesson 4</a></p>
+
+  <h2 id="batch">Batch</h2>
+  <p>Several inputs placed side by side. In this course each column of the batch matrix is one example. <a href="06-matrices.html#batch">Lesson 6</a></p>
+
+  <h2 id="bias">Bias</h2>
+  <p>A number added after the weighted products, before the activation. It shifts the result up or down. <a href="02-neuron.html#bias">Lesson 2</a></p>
+
+  <h2 id="chain-rule">Chain rule</h2>
+  <p>When a result is a chain of steps, the total slope is the product of the slopes of the steps. <a href="04-xor.html#chain-rule">Lesson 4</a></p>
+
+  <h2 id="column">Column</h2>
+  <p>A vertical line of numbers in a matrix, or a vector written vertically. <a href="06-matrices.html#vector">Lesson 6</a></p>
+
+  <h2 id="csharp">C#</h2>
+  <p>A programming language. Say "see sharp". It is a careful way to write instructions so a tool can check them and run them. <a href="00-programs.html#csharp">Lesson 0</a></p>
+
+  <h2 id="cross-entropy">Cross-entropy</h2>
+  <p>A loss for probabilities. If the correct token has probability \(p\), the loss is \(-\ln p\). A confident correct guess has a small loss. A confident wrong guess has a large loss. <a href="05-language-model.html#cross-entropy">Lesson 5</a></p>
+
+  <h2 id="decision-boundary">Decision boundary</h2>
+  <p>The cut between inputs the model calls class 0 and inputs it calls class 1. For one neuron, that cut is a straight line. <a href="04-xor.html#boundary">Lesson 4</a></p>
+
+  <h2 id="derivative">Derivative</h2>
+  <p>The slope of a function: how much the output changes when the input changes a tiny bit. <a href="04-xor.html#slope">Lesson 4</a></p>
+
+  <h2 id="double">Double</h2>
+  <p>A C# type for a number that can have a fractional part, such as 0.5 or −1.25. The long name is double-precision floating-point number. <a href="01-arithmetic.html#types">Lesson 1</a></p>
+
+  <h2 id="dot-product">Dot product</h2>
+  <p>Multiply two lists pair by pair, then add. For a neuron, the dot product of the weights and the inputs is the weighted sum, before the bias. <a href="06-matrices.html#dot">Lesson 6</a></p>
+
+  <h2 id="embedding">Embedding</h2>
+  <p>A short list of numbers that stands for a token. In this course each word has two numbers. <a href="05-language-model.html#embedding">Lesson 5</a></p>
+
+  <h2 id="element-wise">Element-wise</h2>
+  <p>A step that applies one rule to each number on its own. ReLU on a vector is element-wise. The entries are not mixed together. <a href="06-matrices.html#bias">Lesson 6</a></p>
+
+  <h2 id="epoch">Epoch</h2>
+  <p>One pass through every example in the training set. <a href="04-xor.html#epoch">Lesson 4</a></p>
+
+  <h2 id="expression">Expression</h2>
+  <p>A piece of code that produces a value, such as <code>4 * 3</code> or <code>one + one</code>. <a href="01-arithmetic.html#operations">Lesson 1</a></p>
+
+  <h2 id="forward-pass">Forward pass</h2>
+  <p>Computing the output from the inputs, going forward through the arithmetic. No weights are changed. <a href="02-neuron.html#forward">Lesson 2</a></p>
+
+  <h2 id="generation">Generation</h2>
+  <p>Using a trained language model to pick a next token, then another, to write text. <a href="05-language-model.html#generation">Lesson 5</a></p>
+
+  <h2 id="gradient">Gradient</h2>
+  <p>The list of slopes, one slope for each weight and bias. <a href="04-xor.html#descent">Lesson 4</a></p>
+
+  <h2 id="gradient-descent">Gradient descent</h2>
+  <p>A way to change weights. Subtract a step along the slope: new weight = old weight − learning rate × slope. <a href="04-xor.html#descent">Lesson 4</a></p>
+
+  <h2 id="hidden-layer">Hidden layer</h2>
+  <p>A layer in the middle. Its outputs are not the final answer. They become inputs to later neurons. <a href="03-layers.html#hidden">Lesson 3</a></p>
+
+  <h2 id="identity">Identity activation</h2>
+  <p>An activation that returns its input unchanged. The output is the weighted sum itself. <a href="02-neuron.html#activation">Lesson 2</a></p>
+
+  <h2 id="input">Input</h2>
+  <p>A number that goes into a neuron. <a href="02-neuron.html#input">Lesson 2</a></p>
+
+  <h2 id="instruction">Instruction</h2>
+  <p>One step in a program. The computer does the instructions from top to bottom. <a href="00-programs.html#program">Lesson 0</a></p>
+
+  <h2 id="int">Int</h2>
+  <p>A C# type for a whole number, such as 0, 4, or −3. <a href="01-arithmetic.html#types">Lesson 1</a></p>
+
+  <h2 id="integer-division">Integer division</h2>
+  <p>Division of two ints. The fraction is dropped. <code>1 / 2</code> is 0. <a href="01-arithmetic.html#division">Lesson 1</a></p>
+
+  <h2 id="language-model">Language model</h2>
+  <p>A program that, given the tokens so far, gives a probability for each possible next token. <a href="05-language-model.html#model">Lesson 5</a></p>
+
+  <h2 id="layer">Layer</h2>
+  <p>A group of neurons that all read the same inputs. Each neuron has its own weights. <a href="03-layers.html#layer">Lesson 3</a></p>
+
+  <h2 id="learning-rate">Learning rate</h2>
+  <p>The size of the step in gradient descent. A learning rate of 0.5 means the step is half the slope. <a href="04-xor.html#descent">Lesson 4</a></p>
+
+  <h2 id="linearly-separable">Linearly separable</h2>
+  <p>A set of points is linearly separable when one straight line can put one class on one side and the other class on the other side. XOR is not linearly separable. <a href="04-xor.html#boundary">Lesson 4</a></p>
+
+  <h2 id="logit">Logit</h2>
+  <p>A score, before softmax turns scores into probabilities. A bigger logit means a bigger probability, but the logit itself is not a probability. <a href="05-language-model.html#logit">Lesson 5</a></p>
+
+  <h2 id="loss">Loss</h2>
+  <p>A single number that says how wrong a prediction is. Training tries to make the loss smaller. <a href="04-xor.html#loss">Lesson 4</a></p>
+
+  <h2 id="mean-squared-error">Mean squared error</h2>
+  <p>A loss equal to one half times the square of (prediction − target), for one example. The "mean" appears when you average that number over several examples. <a href="04-xor.html#loss">Lesson 4</a></p>
+
+  <h2 id="matrix">Matrix</h2>
+  <p>A rectangle of numbers. Each row is one horizontal line. Each column is one vertical line. <a href="06-matrices.html#matrix">Lesson 6</a></p>
+
+  <h2 id="matrix-multiplication">Matrix multiplication</h2>
+  <p>The dot product of each row of the left matrix with each column of the right matrix. One matrix times one vector computes a whole layer. <a href="06-matrices.html#multiply">Lesson 6</a></p>
+
+  <h2 id="multiplication">Multiplication</h2>
+  <p>The operation that scales a number. In C# the symbol is <code>*</code>. <a href="01-arithmetic.html#operations">Lesson 1</a></p>
+
+  <h2 id="network">Network</h2>
+  <p>Neurons wired together, so the outputs of some neurons are the inputs of others. <a href="03-layers.html#network">Lesson 3</a></p>
+
+  <h2 id="neuron">Neuron</h2>
+  <p>A small function. It multiplies each input by a weight, adds those products, adds a bias, and applies an activation function. <a href="02-neuron.html#neuron">Lesson 2</a></p>
+
+  <h2 id="next-token">Next-token prediction</h2>
+  <p>The training task for our language model: look at one token, and guess the token that follows it. <a href="05-language-model.html#model">Lesson 5</a></p>
+
+  <h2 id="one-hot">One-hot vector</h2>
+  <p>A list that is 0 everywhere except for a single 1, in the slot of the chosen token. <a href="05-language-model.html#one-hot">Lesson 5</a></p>
+
+  <h2 id="output">Output</h2>
+  <p>What a program prints, or the number a neuron produces. The word is used for both. The lesson makes clear which one it means. <a href="00-programs.html#output">Lesson 0</a></p>
+
+  <h2 id="parameter">Parameter</h2>
+  <p>A number the training loop is allowed to change. Weights and biases are parameters. <a href="02-neuron.html#parameter">Lesson 2</a></p>
+
+  <h2 id="pre-activation">Pre-activation</h2>
+  <p>The weighted sum plus the bias, before the activation function. It is often named \(z\). <a href="02-neuron.html#weighted-sum">Lesson 2</a></p>
+
+  <h2 id="prediction">Prediction</h2>
+  <p>The number or token the network produces for an input. <a href="04-xor.html#loss">Lesson 4</a></p>
+
+  <h2 id="probability">Probability</h2>
+  <p>A number from 0 to 1 that says how likely an outcome is. Probabilities over all next tokens add up to 1. <a href="05-language-model.html#softmax">Lesson 5</a></p>
+
+  <h2 id="program">Program</h2>
+  <p>A list of instructions written for a computer. The computer starts at the top and does one instruction at a time. <a href="00-programs.html#program">Lesson 0</a></p>
+
+  <h2 id="programming-language">Programming language</h2>
+  <p>A set of rules for writing instructions so they can be checked and run. C# is a programming language. <a href="00-programs.html#csharp">Lesson 0</a></p>
+
+  <h2 id="relu">ReLU</h2>
+  <p>An activation function. If \(z\) is positive, ReLU returns \(z\). If \(z\) is negative or zero, ReLU returns 0. The name is short for rectified linear unit. <a href="02-neuron.html#relu">Lesson 2</a></p>
+
+  <h2 id="row">Row</h2>
+  <p>A horizontal line of numbers in a matrix. In a weight matrix, one row is one neuron's weights. <a href="06-matrices.html#matrix">Lesson 6</a></p>
+
+  <h2 id="run">Run</h2>
+  <p>To hand a program to the computer and let it follow the steps. With the .NET SDK, the command is <code>dotnet run</code>. <a href="00-programs.html#run">Lesson 0</a></p>
+
+  <h2 id="sgd">Stochastic gradient descent</h2>
+  <p>Gradient descent that updates the weights using one example at a time, or a small group, rather than the whole training set at once. Stochastic means the step depends on which example you drew. <a href="04-xor.html#sgd">Lesson 4</a></p>
+
+  <h2 id="shape">Shape</h2>
+  <p>The number of rows and the number of columns in a matrix, written rows by columns. A \(3 \times 2\) matrix has 3 rows and 2 columns. <a href="06-matrices.html#shape">Lesson 6</a></p>
+
+  <h2 id="sigmoid">Sigmoid</h2>
+  <p>An activation function that squashes any number into a value between 0 and 1: \(1 / (1 + e^{-z})\). <a href="02-neuron.html#sigmoid">Lesson 2</a></p>
+
+  <h2 id="slope">Slope</h2>
+  <p>How steeply a result changes when you nudge one input. A positive slope means the result rises. A negative slope means it falls. <a href="04-xor.html#slope">Lesson 4</a></p>
+
+  <h2 id="softmax">Softmax</h2>
+  <p>A function that turns a list of scores into probabilities. It exponentiates each score and divides by the sum, so the results are positive and add up to 1. <a href="05-language-model.html#softmax">Lesson 5</a></p>
+
+  <h2 id="string">String</h2>
+  <p>A sequence of characters, such as letters, spaces, and digits. In C#, a string is written in quotes. The quotes are not printed. <a href="00-programs.html#string">Lesson 0</a></p>
+
+  <h2 id="target">Target</h2>
+  <p>The correct answer for an example. Training compares the prediction to the target. A target is sometimes called a label. <a href="04-xor.html#loss">Lesson 4</a></p>
+
+  <h2 id="token">Token</h2>
+  <p>One item from the vocabulary. In this course, each token is a whole word. <a href="05-language-model.html#token">Lesson 5</a></p>
+
+  <h2 id="training">Training</h2>
+  <p>The process of changing weights so the loss on the training set gets smaller. <a href="04-xor.html#epoch">Lesson 4</a></p>
+
+  <h2 id="training-set">Training set</h2>
+  <p>The list of examples the training loop practices on. For XOR, it is the four rows. For the language model, it is the word pairs from the sentences. <a href="04-xor.html#epoch">Lesson 4</a></p>
+
+  <h2 id="transpose">Transpose</h2>
+  <p>The matrix made by turning rows into columns. A column of length 2 becomes a row of length 2. The transpose of \(M\) is written \(M^{\mathsf T}\). <a href="06-matrices.html#transpose">Lesson 6</a></p>
+
+  <h2 id="value">Value</h2>
+  <p>The thing stored in a variable, such as the number 4. <a href="01-arithmetic.html#variable">Lesson 1</a></p>
+
+  <h2 id="vector">Vector</h2>
+  <p>An ordered list of numbers. A column vector is written vertically. Order matters. <a href="06-matrices.html#vector">Lesson 6</a></p>
+
+  <h2 id="variable">Variable</h2>
+  <p>A name that holds a value. You choose the name. Later lines can read it. <a href="01-arithmetic.html#variable">Lesson 1</a></p>
+
+  <h2 id="vocabulary">Vocabulary</h2>
+  <p>The full list of tokens the model knows. Ours has four words: the, cat, dog, sat. <a href="05-language-model.html#token">Lesson 5</a></p>
+
+  <h2 id="weight">Weight</h2>
+  <p>A number that says how much an input matters. The neuron multiplies the input by the weight. <a href="02-neuron.html#weight">Lesson 2</a></p>
+
+  <h2 id="weighted-sum">Weighted sum</h2>
+  <p>The sum of each input times its weight. Add the bias and you have the pre-activation. <a href="02-neuron.html#weighted-sum">Lesson 2</a></p>
+
+  <h2 id="xor">XOR</h2>
+  <p>A rule on two numbers that are each 0 or 1. The result is 1 when the numbers differ, and 0 when they match. The four rows are (0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0. <a href="04-xor.html#xor">Lesson 4</a></p>
+</main>
+<footer class="site">
+  <p><a href="index.html">All lessons</a> · <a href="../index.html">Site home</a></p>
+</footer>
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\(", right: "\\)", display: false},
+        {left: "\\[", right: "\\]", display: true}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+</body>
+</html>
