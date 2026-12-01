@@ -1,4 +1,4 @@
-// Lesson 2. One neuron: weighted sum, ReLU, and sigmoid.
+// Lesson 2. A layer, then one more unit that reads those activations.
 // Run from this folder: dotnet run
 
 using System.Globalization;
@@ -6,40 +6,55 @@ using System.Globalization;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
 string F(double x) => x.ToString("0.######", CultureInfo.InvariantCulture);
-string F6(double x) => x.ToString("0.000000", CultureInfo.InvariantCulture);
 
 double Relu(double z) => z > 0 ? z : 0;
 
-void Forward(string name, double x1, double x2, double w1, double w2, double bias)
+double x1 = 1;
+double x2 = 2;
+Console.WriteLine("Inputs");
+Console.WriteLine("  x1 = " + F(x1));
+Console.WriteLine("  x2 = " + F(x2));
+
+// Hidden neuron h, weights on x1 and x2, then bias.
+(double z, double a) Hidden(double w1, double w2, double bias)
 {
     double product1 = x1 * w1;
     double product2 = x2 * w2;
-    double productSum = product1 + product2;
-    double z = productSum + bias;
-    double output = Relu(z);
-
-    Console.WriteLine(name);
-    Console.WriteLine("  " + F(x1) + " * " + F(w1) + " = " + F(product1));
-    Console.WriteLine("  " + F(x2) + " * " + F(w2) + " = " + F(product2));
-    Console.WriteLine("  sum of products = " + F(productSum));
-    Console.WriteLine("  z = " + F(productSum) + " + " + F(bias) + " = " + F(z));
-    Console.WriteLine("  ReLU(" + F(z) + ") = " + F(output));
+    double z = product1 + product2 + bias;
+    return (z, Relu(z));
 }
 
-Console.WriteLine("Neuron A (ReLU stays on)");
-Forward("  inputs 2 and 1, weights 0.5 and -0.4, bias 0.3", 2, 1, 0.5, -0.4, 0.3);
-
-Console.WriteLine("Neuron B (ReLU turns off)");
-Forward("  inputs 1 and 2, weights 0.5 and -1, bias 0.5", 1, 2, 0.5, -1, 0.5);
-
-Console.WriteLine("Sigmoid");
-double[] samples = [0, 1, -1];
-foreach (double z in samples)
+void Show(string name, double w1, double w2, double bias, double z, double a)
 {
-    double e = Math.Exp(-z);
-    double y = 1.0 / (1.0 + e);
-    Console.WriteLine("  z = " + F(z));
-    Console.WriteLine("    e^(-z) = " + F6(e));
-    Console.WriteLine("    1 + e^(-z) = " + F6(1.0 + e));
-    Console.WriteLine("    sigmoid(z) = " + F6(y));
+    Console.WriteLine(name);
+    Console.WriteLine("  " + F(x1) + " * " + F(w1) + " = " + F(x1 * w1));
+    Console.WriteLine("  " + F(x2) + " * " + F(w2) + " = " + F(x2 * w2));
+    Console.WriteLine("  z = " + F(x1 * w1) + " + " + F(x2 * w2) + " + " + F(bias) + " = " + F(z));
+    Console.WriteLine("  ReLU(z) = " + F(a));
 }
+
+(double z1, double a1) = Hidden(1, 0, 0);
+(double z2, double a2) = Hidden(0, 1, -3);
+(double z3, double a3) = Hidden(0.5, 0.5, 0);
+
+Console.WriteLine("Hidden layer (three neurons, same inputs)");
+Show("  neuron H1, weights 1 and 0, bias 0", 1, 0, 0, z1, a1);
+Show("  neuron H2, weights 0 and 1, bias -3", 0, 1, -3, z2, a2);
+Show("  neuron H3, weights 0.5 and 0.5, bias 0", 0.5, 0.5, 0, z3, a3);
+
+Console.WriteLine("Output neuron (reads H1, H2, H3)");
+double ow1 = 2;
+double ow2 = 5;
+double ow3 = -1;
+double ob = 1;
+double p1 = a1 * ow1;
+double p2 = a2 * ow2;
+double p3 = a3 * ow3;
+double oz = p1 + p2 + p3 + ob;
+double output = Relu(oz);
+Console.WriteLine("  " + F(a1) + " * " + F(ow1) + " = " + F(p1));
+Console.WriteLine("  " + F(a2) + " * " + F(ow2) + " = " + F(p2));
+Console.WriteLine("  " + F(a3) + " * " + F(ow3) + " = " + F(p3));
+Console.WriteLine("  z = " + F(p1) + " + " + F(p2) + " + " + F(p3) + " + " + F(ob) + " = " + F(oz));
+Console.WriteLine("  ReLU(z) = " + F(output));
+Console.WriteLine("H2 contributed " + F(p2) + " because its output was " + F(a2) + ".");

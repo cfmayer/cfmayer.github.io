@@ -128,3 +128,15 @@ One-neuron predictions
   (0, 0) target 0  prediction 0.444053  class 0
   (1, 1) target 0  prediction 0.389103  class 0
 The single neuron did not learn XOR.
+Weight decay side calculation
+  lambda = 0.1
+  w = 0.5
+  lambda * w = 0.05
+Matrix form of the hand update
+  dV = -0.25  -0.125
+  delta = -0.125  -0.125
+  dW row 0 = -0.125  0
+  dW row 1 = -0.125  0
+  new W row 0 = 0.5625  0.5
+  new W row 1 = -0.4375  0.5
+  matrix form matches the scalar update: yes

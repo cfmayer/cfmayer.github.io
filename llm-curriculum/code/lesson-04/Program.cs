@@ -1,4 +1,4 @@
-// Lesson 4. A two-neuron network learns XOR.
+// Lesson 4. Backpropagation on XOR, scalar form and matrix form.
 // Run from this folder: dotnet run
 // Optional picture data: dotnet run -- --dump dump.txt
 
@@ -280,6 +280,35 @@ for (int n = 0; n < 4; n++)
 Console.WriteLine(oneOk
     ? "The single neuron separated all four points."
     : "The single neuron did not learn XOR.");
+
+Console.WriteLine("Weight decay side calculation");
+double lambda = 0.1;
+double weight = 0.5;
+double penaltyGrad = lambda * weight;
+Console.WriteLine("  lambda = " + F(lambda));
+Console.WriteLine("  w = " + F(weight));
+Console.WriteLine("  lambda * w = " + F(penaltyGrad));
+
+Console.WriteLine("Matrix form of the hand update");
+Matrix mW = Matrix.FromRows([0.5, 0.5], [-0.5, 0.5]);
+Matrix mX = Matrix.FromRows([1], [0]);
+Matrix mA = Matrix.FromRows([1], [0.5]);
+Matrix mV = Matrix.FromRows([0.5, 0.5]);
+Matrix mUp = Matrix.FromRows([-0.25]);
+Matrix mVGrad = mUp.Multiply(mA.Transpose());
+Matrix mDelta = mV.Transpose().Multiply(mUp);
+Matrix mWGrad = mDelta.Multiply(mX.Transpose());
+Console.WriteLine("  dV = " + F(mVGrad.At(0, 0)) + "  " + F(mVGrad.At(0, 1)));
+Console.WriteLine("  delta = " + F(mDelta.At(0, 0)) + "  " + F(mDelta.At(1, 0)));
+Console.WriteLine("  dW row 0 = " + F(mWGrad.At(0, 0)) + "  " + F(mWGrad.At(0, 1)));
+Console.WriteLine("  dW row 1 = " + F(mWGrad.At(1, 0)) + "  " + F(mWGrad.At(1, 1)));
+Matrix mNew = mW.Subtract(mWGrad.Scale(0.5));
+Console.WriteLine("  new W row 0 = " + F(mNew.At(0, 0)) + "  " + F(mNew.At(0, 1)));
+Console.WriteLine("  new W row 1 = " + F(mNew.At(1, 0)) + "  " + F(mNew.At(1, 1)));
+bool matrixMatch = mVGrad.At(0, 0) == -0.25 && mVGrad.At(0, 1) == -0.125
+    && mDelta.At(0, 0) == -0.125 && mDelta.At(1, 0) == -0.125
+    && mNew.At(0, 0) == 0.5625 && mNew.At(1, 0) == -0.4375;
+Console.WriteLine("  matrix form matches the scalar update: " + (matrixMatch ? "yes" : "no"));
 
 string? dumpPath = null;
 for (int i = 0; i < args.Length; i++)
