@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep the Cybertruck line — a case memo for Elon Musk</title>
+<meta name="description" content="A numbers-first case for keeping Tesla’s Cybertruck line, restoring a standing ~$60,000 trim, and running a 12-month demand test. Prepared by Chris Mayer, December 2026.">
+<meta name="author" content="Chris Mayer">
+<style>
+  :root { --ink:#241f1a; --muted:#5c564e; --navy:#264653; --teal:#1f7a6e; --accent:#c4533a; --bg:#fbfaf7; --card:#fff; --line:#e4dfd4; --soft:#f3efe7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#f4efe8; --muted:#c4bbb0; --navy:#f0d7b0; --teal:#8fd0c6; --accent:#f0a090; --bg:#1c1917; --card:#262220; --line:#3c3733; --soft:#2c2824; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Georgia, "Iowan Old Style", Palatino, serif; font-size: 1.05rem; line-height: 1.5; }
+  main { max-width: 44rem; margin: 0 auto; padding: 2.2rem 1.15rem 4rem; }
+  .kicker { font-family: system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-size: 0.72rem; margin: 0 0 0.35rem; }
+  h1 { font-family: system-ui, sans-serif; color: var(--navy); font-size: 1.85rem; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 0.45rem; }
+  .dek { margin: 0 0 0.8rem; }
+  .meta { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.85rem; margin: 0 0 1.2rem; }
+  nav { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; margin: 0 0 1.6rem; }
+  nav ol { margin: 0; padding-left: 1.2rem; font-family: system-ui, sans-serif; font-size: 0.88rem; line-height: 1.55; }
+  nav a { color: var(--teal); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  h2 { font-family: system-ui, sans-serif; color: var(--navy); font-size: 1.2rem; letter-spacing: -0.02em; margin: 1.8rem 0 0.55rem; }
+  p { margin: 0 0 0.7rem; }
+  strong { font-weight: 700; }
+  a { color: var(--teal); }
+  a:hover { color: var(--navy); }
+  blockquote { margin: 0.7rem 0 0.9rem; padding: 0.65rem 0.85rem; background: var(--soft); border-left: 3px solid var(--navy); border-radius: 0 8px 8px 0; font-size: 0.98rem; }
+  blockquote p { margin: 0 0 0.45rem; }
+  blockquote p:last-child { margin: 0; }
+  .cite { font-family: system-ui, sans-serif; font-size: 0.8rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 0.88rem; margin: 0.5rem 0 0.9rem; }
+  th, td { text-align: left; padding: 0.38rem 0.45rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--navy); font-weight: 650; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: 0.78rem; padding-top: 0.4rem; }
+  .note { font-size: 0.92rem; color: var(--muted); }
+  .ask { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.05rem; }
+  .ask h2 { margin-top: 0; }
+  ol.sources { padding-left: 1.25rem; font-size: 0.92rem; }
+  ol.sources li { margin: 0 0 0.4rem; }
+  footer { margin-top: 2.2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.82rem; }
+  ul.tight { margin: 0.3rem 0 0.8rem; padding-left: 1.2rem; }
+  ul.tight li { margin: 0 0 0.35rem; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Case memo</p>
+  <h1>Keep the Cybertruck line</h1>
+  <p class="dek">A numbers-first brief for Elon Musk: restore a standing ~$60,000 trim and test demand for 12 months before winding the line down.</p>
+  <p class="meta">Prepared by Chris Mayer · December 2026 · <a href="https://cfmayer.github.io/">cfmayer.github.io</a></p>
+
+  <nav aria-label="Sections">
+    <ol>
+      <li><a href="#demand">The demand case</a></li>
+      <li><a href="#margin">The margin case</a></li>
+      <li><a href="#capacity">The capacity case</a></li>
+      <li><a href="#vacuum">The competitive vacuum</a></li>
+      <li><a href="#edge">The structural edge</a></li>
+      <li><a href="#identity">The identity and positioning case</a></li>
+      <li><a href="#complexity">The counter to “opportunity cost of complexity”</a></li>
+      <li><a href="#brand">The brand and cultural case</a></li>
+      <li><a href="#ask">The ask</a></li>
+    </ol>
+  </nav>
+
+  <p>On <strong>November 6, 2026</strong>, you said Tesla would wind down Cybertruck production at Gigafactory Texas around mid-2027 “to make room for increased Cybercab production.” You later extended the line through the end of summer 2027 to work through more of the order backlog. This memo takes that official capacity rationale seriously, then tests it against Tesla’s own capacity table, the $59,990 Dual Motor AWD window, and the remaining U.S. battery-electric pickup market. The conclusion: the line is not short of space today, the truck has been <strong>gross-margin positive since Q3 2024</strong>, and a standing ~$60,000 trim was never given a real 12-month test.</p>
+
+  <h2 id="demand">1. The demand case</h2>
+  <p>On <strong>February 19, 2026</strong>, Tesla launched a Dual Motor AWD Cybertruck at <strong>$59,990</strong> — the lowest price the truck has carried. The same day, you wrote that the price was “Only for the next 10 days.” The $59,990 offer ended <strong>February 28</strong>; on <strong>March 1</strong> the trim rose to <strong>$69,990</strong>.</p>
+  <p>During that window, Tesla’s configurator delivery estimate for new Dual Motor AWD orders moved from <strong>June 2026</strong> at launch to early fall, then to <strong>April 2027</strong> by February 26–27, 2026 — a slip of about <strong>10 months</strong> in roughly a week. That is evidence of a surge in orders at ~$60,000. It is not, by itself, evidence of a sustained retail run-rate, because the price was time-limited from day one and created urgency by design.</p>
+  <p>U.S. retail sales, which Tesla does not report by model, tell a more modest story after the window closed. Cox Automotive / Kelley Blue Book estimates:</p>
+  <table>
+    <thead>
+      <tr><th>Period</th><th class="num">U.S. units</th><th class="num">Change</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>2024, full year</td><td class="num">38,965</td><td class="num">—</td></tr>
+      <tr><td>2025, full year</td><td class="num">20,237</td><td class="num">−48%</td></tr>
+      <tr><td>Q1 2026</td><td class="num">3,519</td><td class="num">—</td></tr>
+      <tr><td>Q2 2026</td><td class="num">3,744</td><td class="num">—</td></tr>
+      <tr><td>Q3 2026</td><td class="num">4,323</td><td class="num">−19.7% vs Q3 2025 (5,385)</td></tr>
+      <tr><td>2026 YTD through Q3</td><td class="num">11,586</td><td class="num">−28.0% vs 16,097</td></tr>
+    </tbody>
+    <caption>Cox Automotive / Kelley Blue Book estimates. Tesla does not publish Cybertruck sales.</caption>
+  </table>
+  <p>After the 10-day price, U.S. quarterly sales rose only about <strong>200 to 580 units</strong> a quarter (3,519 → 3,744 → 4,323). On <strong>August 24–25, 2026</strong>, the Dual Motor AWD moved to <strong>$74,990</strong> and the Premium AWD to <strong>$84,990</strong>. By mid-November, Tesla had paused Dual Motor and Premium orders, leaving only the Cyberbeast, later priced at <strong>$114,990</strong> (November 24). The cheapest orderable truck is now about <strong>$55,000</strong> above the February offer.</p>
+  <p>On <strong>November 9, 2026</strong>, you wrote that “the Cybertruck order rate far exceeds our production rate,” that Tesla would “try to make as many as possible before shutting down the line in about 8 months,” and that it would “have to return deposits for a lot of people.” Combined with the April 2027 wait, that points to latent demand at the ~$60,000 price — and to a backlog Tesla does not expect to clear. Because the $59,990 price lasted 10 days and was then pulled, the right next step is a 12-month test at a standing price, not a conclusion drawn from a time-limited window and a Cyberbeast-only configurator.</p>
+
+  <h2 id="margin">2. The margin case</h2>
+  <p>Tesla’s Q3 2024 update stated: “Cybertruck production increased sequentially and achieved a <strong>positive gross margin</strong> for the first time.” That is Tesla’s last published Cybertruck-specific margin comment. Tesla has not published a unit margin at $59,990 or at any later price.</p>
+  <p>On November 9 you wrote: “This is not a case of Cybertruck being unprofitable, as has been misreported by legacy media.” Take that statement as given: the truck is not being killed because it loses money on each unit.</p>
+  <p class="note">Estimate, not a Tesla figure: if contribution after parts and labor is <strong>$5,000–$15,000</strong> per truck, then losing all current volume costs about <strong>$75 million to $450 million</strong> a year. The low end uses a ~15,500-unit U.S. annualized run-rate (11,586 × 4/3 from Cox/KBB YTD through Q3) at $5,000; the high end uses a ~30,000-unit pace (Electrek’s Q3 2026 delivery estimate of 7,000–8,000, annualized) at $15,000. Tesla’s total automotive revenue in Q3 2026 was <strong>$20.560 billion</strong>. Even $450 million is about <strong>2.2%</strong> of one quarter’s automotive revenue.</p>
+  <p>A product that has been gross-margin positive since Q3 2024, and that you have said is not unprofitable, is not a P&amp;L emergency. The economic question is whether the line’s unused capacity and unique engineering load are worth more in Cybercab than in a standing $60,000 truck. That is a capacity and complexity question, taken up below — not a claim that the truck fails to cover its variable cost.</p>
+
+  <h2 id="capacity">3. The capacity case</h2>
+  <p>Tesla’s Q3 2026 update lists installed annual manufacturing capacity at Giga Texas of <strong>more than 125,000</strong> Cybertrucks and, on a separate line, <strong>more than 125,000</strong> Cybercabs. The footnote states that installed capacity is not the current production rate, and that rates depend on “equipment uptime, component supply, downtime related to factory upgrades, regulatory considerations and other factors.”</p>
+  <p>The Cybertruck line is running far below that rating. Annualizing the Cox/KBB U.S. YTD figure implies about <strong>15,450</strong> U.S. retail units a year, or roughly <strong>12%</strong> of 125,000. Even a 30,000-unit global pace would be about <strong>24%</strong> of installed capacity.</p>
+  <p>The Cybercab line is already separate. On the Q3 2026 earnings call (October 21), CFO Vaibhav Taneja said scaling Cybercab manufacturing “would not be that much of a challenge,” and that “the key thing” is “regulatory approvals where we can start deploying the Cybercabs as fast as we can produce them.” Lars Moravy said the team has been “bursting the Cybercab line to see how fast we can run it,” that “the listed capacity is more of a rate at which we’re capable of running today, but the actual capacity of that vehicle line is significantly higher,” and that “right now, we’re building at the rate that the Robotaxi service needs the vehicles.” Public Cybercab Robotaxi rides began in Austin on <strong>September 3, 2026</strong>.</p>
+  <p>Those quotes do not describe a Cybercab line that is out of space today. They describe a line with headroom, limited by regulatory approval and the pace of Robotaxi deployment. “Make room for increased Cybercab production” may describe a 2027 factory reconfiguration. It is a weak description of current utilization.</p>
+
+  <h2 id="vacuum">4. The competitive vacuum</h2>
+  <p>The U.S. battery-electric pickup segment is shrinking, and most of Tesla’s full-size BEV pickup rivals have already left or are fading:</p>
+  <ul class="tight">
+    <li>In <strong>December 2025</strong>, Ford said it no longer planned to produce select larger electric vehicles because of “lower-than-expected demand, high costs and regulatory changes.” The next-generation F-150 Lightning is an extended-range electric vehicle (EREV), not a pure BEV. Ford’s official page now states that production of the current-generation Lightning “has concluded.”</li>
+    <li>On <strong>September 12, 2025</strong>, Ram / Stellantis said that “as demand for full-size battery-electric trucks slows in North America,” it would “discontinue development of a full-size BEV pickup,” while continuing a range-extended Ram 1500 REV.</li>
+    <li>Cox/KBB U.S. estimates, 2026 year-to-date through Q3: Chevrolet Silverado EV <strong>5,327</strong> (down <strong>43.2%</strong> from 9,379); Rivian R1T <strong>4,609</strong> (down <strong>21.3%</strong> from 5,857); Cybertruck <strong>11,586</strong> (down 28.0%, but still more than those two combined).</li>
+  </ul>
+  <table>
+    <thead>
+      <tr><th>U.S. BEV pickup (Cox/KBB)</th><th class="num">2026 YTD Q1–Q3</th><th class="num">2025 YTD</th><th class="num">YoY</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Tesla Cybertruck</td><td class="num">11,586</td><td class="num">16,097</td><td class="num">−28.0%</td></tr>
+      <tr><td>Chevrolet Silverado EV</td><td class="num">5,327</td><td class="num">9,379</td><td class="num">−43.2%</td></tr>
+      <tr><td>Rivian R1T</td><td class="num">4,609</td><td class="num">5,857</td><td class="num">−21.3%</td></tr>
+    </tbody>
+    <caption>Year-to-date through Q3 2026, Cox Automotive / Kelley Blue Book estimates.</caption>
+  </table>
+  <p>Accuracy on integration: GM still builds the Silverado EV and uses Ultium cells from its joint venture with LG Energy Solution; Rivian makes motors and software in-house and sells direct. Tesla is not the only company with some vertical integration. It is, after Ford’s Lightning exit and Ram’s BEV cancellation, the highest-volume U.S. BEV pickup still in production, with in-house cells at scale, a direct-sales model, and — uniquely among these trucks — a published record of being gross-margin positive. Rivian raised 2026 delivery guidance to <strong>67,000–70,000</strong> vehicles, but that is a company-wide figure (R2, R1, EDV). The R1T itself is running at <strong>1,219–1,732</strong> U.S. units a quarter and cannot absorb Cybertruck volume.</p>
+  <p>If Tesla leaves, the remaining U.S. BEV pickup shelf is a declining Silverado EV sold through dealers and a low-volume R1T. That is a vacuum Tesla created the most distinctive product in, and would be ceding.</p>
+
+  <h2 id="edge">5. The structural edge</h2>
+  <p>Three structural advantages still apply to this segment, and they are weaker at the remaining rivals:</p>
+  <p><strong>Direct sales versus dealer economics.</strong> Tesla does not depend on a dealer network whose profits are concentrated in service. On AutoNation’s Q3 2025 call, CEO Mike Manley called battery-electric margins “absolutely terrible.” AutoNation cut BEV inventory <strong>55%</strong> from year-end 2024 to about <strong>1,550</strong> units, under 20 days of supply; BEVs were still only about <strong>10%</strong> of its new-vehicle sales that quarter. A 2023 Sierra Club study of 801 U.S. dealerships found that <strong>66%</strong> had no EV in stock, and that <strong>45%</strong> of dealerships without an EV said they would not sell one even if inventory constraints were removed. Ford and GM have to sell BEV pickups through that channel. Tesla does not.</p>
+  <p><strong>Software, stated honestly.</strong> Tesla can sell a cohesive vehicle, charging, app, and FSD stack that GM Super Cruise and Ford BlueCruise do not match as a full self-driving product. The last Consumer Reports comparison that published scores, in <strong>January 2023</strong>, tested Tesla Autopilot — not FSD — and ranked Ford BlueCruise first (<strong>84/100</strong>) and GM Super Cruise second (<strong>75/100</strong>), ahead of Autopilot (<strong>61/100</strong>). BlueCruise scored 9/10 and Super Cruise 8/10 on keeping the driver engaged; Autopilot scored 3/10, mainly on driver monitoring. That result should not be over-read as a verdict on today’s FSD, and it should not be ignored either.</p>
+  <p><strong>Cost position.</strong> Tesla’s automotive gross margin excluding regulatory credits was <strong>18.1%</strong> in Q3 2026, up from 16.3% in Q2. Ford’s Model e unit posted a <strong>$1.1 billion</strong> EBIT loss in the same quarter on about $1.2 billion of revenue. Rivian’s automotive gross loss was <strong>$80 million</strong> on 19,248 deliveries, or about <strong>$4,200 per vehicle</strong>. Tesla’s integration edge is real. It did not automatically produce pickup volume, but it is the reason Tesla can stay in a segment Ford and Ram are exiting and Rivian still loses gross profit on.</p>
+
+  <h2 id="identity">6. The identity and positioning case</h2>
+  <p>The Cybertruck’s core volume problem is recognition: it has a bed and mid-size-plus towing, but many traditional truck buyers do not read it as a pickup. In Cox Automotive’s <strong>2023</strong> survey of in-market EV-pickup shoppers, <strong>27%</strong> would consider a Cybertruck, versus <strong>67%</strong> for the F-150 Lightning and 63% for Ram and Chevrolet. Cox’s researchers said Tesla would have to attract shoppers who are not already pickup owners or intenders.</p>
+  <p>S&amp;P Global Mobility’s Tom Libby, quoted in August 2024, said the top vehicles whose owners were coming to a Cybertruck were Ford F-Series trucks, but that at the then-high price the Cybertruck was likely a second vehicle for many of those buyers, not a replacement work truck. AutoForecast Solutions’ Sam Fiorani called it “more like a status symbol and less like a traditional work truck.”</p>
+  <p>The February 2026 Dual Motor AWD at $59,990, with work-truck content (dual motors, 325 miles of estimated range, adaptive damping, powered tonneau, bed outlets with Powershare V2X), was the first trim that could have closed that gap on price and capability. It lasted 10 days at that price. A Cyberbeast-only lineup at about <strong>$115,000</strong> makes the recognition problem worse, not better: it confirms the truck as a halo curiosity instead of a pickup a mainstream buyer can actually order.</p>
+
+  <h2 id="complexity">7. The counter to “opportunity cost of complexity”</h2>
+  <blockquote>
+    <p>“This is not a case of Cybertruck being unprofitable, as has been misreported by legacy media, but rather that the opportunity cost of the complexity of Cybertruck is vastly outweighed by the value of incremental Cybercab production.”</p>
+    <p class="cite">— Elon Musk, November 9, 2026</p>
+  </blockquote>
+  <p>The complexity cost is real, and Tesla has not quantified it. The Cybertruck shares almost nothing with Model 3 and Model Y, and it consumes unique engineering, stamping, and service attention. That is a fair reason to ask whether the line earns its keep.</p>
+  <p>What Cybercab needs <em>now</em>, per Tesla’s own executives, is regulatory approval and Robotaxi deployment — not the Cybertruck’s floor space. The Cybercab line is already separate, already listed at more than 125,000 units a year, already being burst-tested, and already described as having “significantly higher” actual capacity than the listed rate. Incremental Cybercab value in 2026–2027 is constrained by how fast cars can be put into service, not by whether the truck line is running at 12–24% of its rating.</p>
+  <p>If a 2027 reconfiguration truly requires the truck’s footprint, that is a factory-planning fact Tesla can show. Until then, “opportunity cost of complexity” is an unquantified engineering preference, set against a unique, gross-margin-positive product and a shrinking competitive set. Complexity is a reason to simplify the trim stack — for example, a standing ~$60,000 Dual Motor plus a halo Cyberbeast — not a sufficient reason to zero the line before a 12-month demand test.</p>
+
+  <h2 id="brand">8. The brand and cultural case</h2>
+  <p>Brand equity is a measurable asset, not a mood. The Cybertruck is Tesla’s most recognizable symbol since the original Roadster: a stainless-steel, steer-by-wire pickup that looks like a future of transportation no other vehicle in Tesla’s lineup, or in Ford’s, GM’s, or Rivian’s, carries. MoneySuperMarket’s analysis of Google Keyword Planner data for more than 200 electric models across more than 200 countries found <strong>12,118,080</strong> Cybertruck searches from April 2025 to April 2026, fourth worldwide behind only the Model Y, Model 3, and BYD Seal, and first in <strong>51</strong> countries. In April 2026, you called it “the best product Tesla has ever made to date.” On November 6, 2026, asked whether it was “the best vehicle Tesla has ever made,” you replied, “True, but the Cybertruck fleet will be around for a long time.” A fleet without a factory is a closed chapter. Killing a gross-margin-positive-since-Q3-2024 symbol cedes the emblem of Tesla’s ambition, not just a low-utilization line.</p>
+
+  <div class="ask" id="ask">
+    <h2>9. The ask</h2>
+    <p>Keep the Cybertruck line. Restore a standing Dual Motor AWD at about <strong>$60,000</strong> — not a 10-day price — and let demand prove itself for 12 months.</p>
+    <p><strong>Proposal (not a Tesla target):</strong> keep production at Giga Texas at least through year-end 2027, past the announced end-of-summer 2027 wind-down; restore the Dual Motor AWD as an orderable trim at a standing price of about $60,000 (destination excluded); and treat the test as successful if U.S. retail estimates (Cox/KBB or Tesla’s own figures, if published) average at least <strong>6,000 units a quarter</strong> over those four quarters. That bar is about <strong>39%</strong> above the Q3 2026 Cox/KBB estimate of 4,323, and still under <strong>20%</strong> of the line’s installed capacity of more than 125,000 a year. For context, Kelley Blue Book estimated more than <strong>16,000</strong> U.S. Cybertruck sales in Q3 2024, the quarter Tesla first reported a positive Cybertruck gross margin.</p>
+    <p>If the standing $60,000 trim cannot hold a 6,000-a-quarter U.S. run-rate for a year, the wind-down case will be much stronger. If it can, Tesla will have kept a gross-margin-positive product, a unique brand symbol, and the leading position in a BEV pickup segment its rivals are leaving — at a cost that is small next to $20.560 billion of quarterly automotive revenue.</p>
+  </div>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="sources">
+    <li>Elon Musk, November 6, 2026, wind-down announcement and “True, but the Cybertruck fleet will be around for a long time,” reported by <a href="https://www.cnbc.com/2026/11/06/tesla-cybertruck-texas-musk.html">CNBC</a> and the <a href="https://www.bbc.com/news/articles/cq1j33w7d232o">BBC</a> (the BBC also reports the April 2026 “best product Tesla has ever made to date” remark). Production later described as running through the end of summer 2027: <a href="https://teslanorth.com/2026/11/24/tesla-cyberbeast-us-price-114990/">TeslaNorth</a>, <a href="https://electrek.co/2026/11/13/tesla-only-sells-cybertruck-cyberbeast-109990/">Electrek</a>.</li>
+    <li>Elon Musk, November 9, 2026, “order rate far exceeds our production rate,” deposit returns, “not a case of Cybertruck being unprofitable,” and “opportunity cost of the complexity”: <a href="https://techcrunch.com/2026/11/09/musk-says-tesla-will-refund-some-cybertruck-deposits-defends-decision-to-end-production/">TechCrunch</a>, <a href="https://www.businessinsider.com/tesla-cybertruck-deposit-return-discontinued-elon-musk-cybercab-2026-11">Business Insider</a>, <a href="https://electrek.co/2026/11/09/musk-cybertruck-demand-claim-data/">Electrek</a>.</li>
+    <li>Tesla, Q3 2026 Update (Exhibit 99.1 to the October 21, 2026 Form 8-K): automotive revenue of $20.560 billion; automotive gross margin excluding regulatory credits of 18.1%; Giga Texas installed annual capacity of more than 125,000 for Cybertruck and more than 125,000 for Cybercab. <a href="https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm">SEC exhibit</a>. Earnings-call quotes from Vaibhav Taneja and Lars Moravy: <a href="https://www.fool.com/earnings/call-transcripts/2026/10/22/tesla-tsla-q3-2026-earnings-call-transcript/">Motley Fool transcript</a> and <a href="https://teslanorth.com/2026/10/22/tesla-cybercab-half-parts-line-speed/">TeslaNorth</a>.</li>
+    <li>Tesla, Q3 2024 Update: “Cybertruck production increased sequentially and achieved a positive gross margin for the first time.” <a href="https://digitalassets.tesla.com/tesla-contents/image/upload/IR/TSLA-Q3-2024-Update.pdf">Tesla shareholder deck (PDF)</a>. CNBC reported Kelley Blue Book’s estimate of more than 16,000 U.S. Cybertruck sales in that quarter: <a href="https://www.cnbc.com/2024/10/23/tesla-tsla-q3-2024-earnings-report.html">CNBC</a>.</li>
+    <li>Cox Automotive / Kelley Blue Book, Q3 2026 EV Sales Report (estimates as of October 12, 2026), including Cybertruck, Silverado EV, and R1T quarterly and year-to-date figures: <a href="https://www.coxautoinc.com/wp-content/uploads/2026/10/Q3-2026-Kelley-Blue-Book-EV-Sales-Report-updated-as-of-10-12-26.pdf">PDF</a>. Commentary: <a href="https://www.coxautoinc.com/insights/q3-2026-ev-sales-report-commentary/">Cox Automotive</a>. Full-year 2024 (38,965) and 2025 (20,237) Cybertruck estimates as reported by <a href="https://www.cnbc.com/2026/11/06/tesla-cybertruck-texas-musk.html">CNBC</a>.</li>
+    <li>$59,990 Dual Motor AWD launch, 10-day price, and March 1 increase to $69,990: <a href="https://electrek.co/2026/03/01/tesla-cybertruck-awd-price-increase-70000-artificial-urgency/">Electrek</a>. Delivery estimate moving to April 2027: <a href="https://www.teslarati.com/tesla-new-cybertruck-delivery-date-pushed-back-once-again/">Teslarati</a> (February 27, 2026).</li>
+    <li>August 24–25, 2026 price increases (Dual Motor AWD to $74,990, Premium AWD to $84,990): <a href="https://electrek.co/2026/08/25/tesla-cybertruck-price-increase-5000-demand/">Electrek</a>. Mid-November trim cuts and Cyberbeast-only ordering, later $114,990: <a href="https://electrek.co/2026/11/13/tesla-only-sells-cybertruck-cyberbeast-109990/">Electrek, November 13</a> and <a href="https://teslanorth.com/2026/11/24/tesla-cyberbeast-us-price-114990/">TeslaNorth, November 24</a>.</li>
+    <li>Ford, December 2025: “lower-than-expected demand, high costs and regulatory changes”; current-generation F-150 Lightning production “has concluded”; next Lightning is an EREV. <a href="https://www.fromtheroad.ford.com/us/en/articles/2025/ford-reinvests-trucks-hybrids-affordable-electric-vehicles">Ford From the Road</a>.</li>
+    <li>Ram / Stellantis, September 12, 2025: discontinuation of a full-size BEV pickup. <a href="https://media.stellantisnorthamerica.com/newsrelease.do?id=27063">Stellantis media statement</a>.</li>
+    <li>Rivian, Q3 2026 results (October 29, 2026): 19,248 deliveries; automotive gross loss of $80 million; 2026 delivery guidance raised to 67,000–70,000. <a href="https://rivian.com/newsroom/article/rivian-releases-third-quarter-2026-financial-results">Rivian newsroom</a>. The ~$4,200 per-vehicle figure is $80 million ÷ 19,248.</li>
+    <li>Ford Model e Q3 2026 EBIT loss of $1.1 billion on about $1.2 billion of revenue, as reported from Ford’s October 28, 2026 earnings release: <a href="https://teslanorth.com/2026/10/28/ford-model-e-q3-1-1-billion-loss/">TeslaNorth</a>. Ford’s company-level Q3 release: <a href="https://www.sec.gov/Archives/edgar/data/37996/000003799626000190/exhibit99tooctober282026.htm">SEC exhibit</a>.</li>
+    <li>Cox Automotive, August 17, 2023, EV pickup consideration study (Cybertruck 27% vs. F-150 Lightning 67%): <a href="https://www.coxautoinc.com/insights/with-ford-on-top-tesla-and-rivian-face-uphill-battle-in-electric-pickup-truck-consideration/">Cox Automotive</a>.</li>
+    <li>S&amp;P Global Mobility buyer-mix comments (F-Series owners; likely a second vehicle; “status symbol” vs. work truck), via The Detroit News: <a href="https://www.gmtoday.com/autos/tesla-cybertrucks-hit-the-streets-make-inroads-in-ev-truck-market/article_2bc6ead2-5037-11ef-8437-d38379478ae9.html">GM Today reprint, August 4, 2024</a>.</li>
+    <li>AutoNation Q3 2025: Manley on “absolutely terrible” BEV margins; BEV inventory down 55% to about 1,550 units; BEVs about 10% of new-vehicle sales. <a href="https://www.wardsauto.com/news/autonation-dealer-retail-car-sales-Q3-2025/804255/">WardsAuto</a>.</li>
+    <li>Sierra Club dealership study, 2023 (801 U.S. dealerships; 66% had no EV in stock; 45% of those without an EV said they would not sell one even if inventory constraints were removed), as reported by <a href="https://www.theverge.com/2023/5/12/23721484/electric-vehicles-ev-car-dealerships-united-states-sierra-club-survey">The Verge</a>.</li>
+    <li>Consumer Reports, January 2023, Active Driving Assistance evaluation (BlueCruise 84, Super Cruise 75, Autopilot 61; tested Autopilot, not FSD): <a href="https://www.consumerreports.org/cars/car-safety/active-driving-assistance-systems-review-a2103632203/">Consumer Reports</a>.</li>
+    <li>MoneySuperMarket, EV Global Adoption Index, Google Keyword Planner analysis (May 2026) of searches from April 2025 to April 2026: Cybertruck 12,118,080 searches, fourth globally; most-searched EV in 51 countries. <a href="https://www.moneysupermarket.com/car-insurance/ev-adoption-index-most-popular-electric-cars/">MoneySuperMarket</a>.</li>
+    <li>Electrek’s non-official Q3 2026 Cybertruck delivery estimate of 7,000–8,000 units (about 30,000 a year), used only as the high-end volume assumption in the contribution-margin model: <a href="https://electrek.co/2026/11/13/tesla-only-sells-cybertruck-cyberbeast-109990/">Electrek</a>.</li>
+  </ol>
+
+  <footer>
+    <p>Prepared by Chris Mayer · December 2026. Figures that are estimates are labeled as such; Tesla does not publish Cybertruck unit sales or a current unit margin. This is a research brief, not investment advice.</p>
+    <p><a href="https://cfmayer.github.io/">Back to cfmayer.github.io</a></p>
+  </footer>
+</main>
+</body>
+</html>
